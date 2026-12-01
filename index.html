@@ -5,30 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <script>
-        const pageUrl = new URL(window.location.href);
-        const manualSmartwatchMode = pageUrl.searchParams.get("open") === "smartwatch";
+        const manualSmartwatchMode = new URLSearchParams(window.location.search).get("open") === "smartwatch";
         const smartwatchViewport = window.matchMedia("(max-width: 320px) and (max-height: 420px)");
         window.__smartwatchNeedsConfirmation = manualSmartwatchMode && !smartwatchViewport.matches;
         const syncSmartwatchMode = () => {
             const enabled = manualSmartwatchMode || smartwatchViewport.matches;
             document.documentElement.classList.toggle("smartwatch-mode", enabled);
-            document.documentElement.classList.toggle(
-                "smartwatch-nonwatch",
-                manualSmartwatchMode && !smartwatchViewport.matches
-            );
             window.__smartwatchNeedsConfirmation = manualSmartwatchMode && !smartwatchViewport.matches;
-
-            if (!manualSmartwatchMode) {
-                if (smartwatchViewport.matches && !pageUrl.searchParams.has("open")) {
-                    pageUrl.searchParams.set("open", "smartwatch");
-                } else if (
-                    !smartwatchViewport.matches &&
-                    pageUrl.searchParams.get("open") === "smartwatch"
-                ) {
-                    pageUrl.searchParams.delete("open");
-                }
-                window.history.replaceState(window.history.state, "", pageUrl);
-            }
         };
         syncSmartwatchMode();
         smartwatchViewport.addEventListener("change", syncSmartwatchMode);
@@ -69,7 +52,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Wahyuna">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#010203">
     <meta name="description"
         content="Wahyuna's personal profile — discover social links, projects, and ways to connect.">
     <meta name="keywords" content="Wahyuna, portfolio, profile, social links, personal website">
@@ -110,12 +93,13 @@
             ]
     }
     </script>
-    <link rel="stylesheet" href="main.css?v=1.3.46">
+    <link rel="preload" as="image" href="assets/space.webp" type="image/webp" fetchpriority="high">
+    <link rel="stylesheet" href="main.css?v=1.3.95">
 
 
 </head>
 
-<body class="bright page-loading">
+<body class="page-loading">
     <div id="pageLoader" class="page-loader" role="status" aria-live="polite">
         <div class="loader-inner">
             <div class="splash-title" data-nosnippet>WAHYUNA</div>
@@ -132,23 +116,18 @@
                 <span class="mobile-skeleton-bar nav-action"></span>
             </div>
             <div class="mobile-skeleton-content">
-                <section class="mobile-skeleton-profile">
-                    <div class="mobile-skeleton-profile-main">
-                        <span class="mobile-skeleton-avatar"></span>
-                        <span class="mobile-skeleton-profile-details">
-                            <span class="mobile-skeleton-bar name"></span>
-                            <span class="mobile-skeleton-bar stat"></span>
-                            <span class="mobile-skeleton-bar stat short"></span>
-                        </span>
-                    </div>
-                    <span class="mobile-skeleton-bar bio"></span>
-                    <span class="mobile-skeleton-bar bio short"></span>
+                <section class="mobile-skeleton-landing">
+                    <span class="mobile-skeleton-bar stat"></span>
+                    <span class="mobile-skeleton-bar title"></span>
+                    <span class="mobile-skeleton-bar description"></span>
+                    <span class="mobile-skeleton-bar description short"></span>
                     <div class="mobile-skeleton-actions">
-                        <span class="mobile-skeleton-bar action"></span>
-                        <span class="mobile-skeleton-bar action"></span>
+                        <span class="mobile-skeleton-bar action primary"></span>
+                        <span class="mobile-skeleton-bar action secondary"></span>
                     </div>
                 </section>
                 <div class="mobile-skeleton-tabs">
+                    <span class="mobile-skeleton-bar tab"></span>
                     <span class="mobile-skeleton-bar tab"></span>
                     <span class="mobile-skeleton-bar tab"></span>
                 </div>
@@ -216,13 +195,6 @@
 
     <div id="app">
 
-        <nav class="smartwatch-return-nav" aria-label="Smartwatch navigation">
-            <button type="button" class="smartwatch-return-button" id="smartwatchNavbarReturn"
-                data-i18n="smartwatchModeReturnNav">
-                Return to normal view
-            </button>
-        </nav>
-
         <header class="top-navbar" aria-label="Main navigation">
             <div class="top-navbar-inner">
                 <div class="top-navbar-brand-group">
@@ -262,34 +234,64 @@
             </div>
         </div>
 
-        <div id="pullRefreshContent" class="pull-refresh-content">
-            <div class="biodata">
+        <div id="pullRefreshContent" class="pull-refresh-content profile-collapsed">
+            <div class="profile-intro" id="profileIntro">
+                <div class="profile-intro-panel profile-biodata-panel">
+                    <div class="biodata" id="profileBiodata" aria-hidden="true">
 
-                <div class="profile-main">
-                    <img class="profile-img" src="assets/wahyuna.jpeg" alt="Wahyuna - Professional Profile Picture"
-                        role="button" tabindex="0" aria-haspopup="dialog" aria-controls="imageModal"
-                        aria-label="Open Wahyuna's profile">
+                        <div class="profile-main">
+                            <img class="profile-img" src="assets/wahyuna.jpeg"
+                                alt="Wahyuna - Professional Profile Picture" role="button" tabindex="0"
+                                aria-haspopup="dialog" aria-controls="imageModal"
+                                aria-label="Open Wahyuna's profile">
 
-                    <div class="text">
+                            <div class="text">
 
-                        <h1 id="typ" translate="no"></h1>
-                        <span class="visitors" id="visitors" translate="no" data-nosnippet></span>
-                        <span class="anonymous-messages" id="anonymous-messages" translate="no" data-nosnippet></span>
+                                <h1 id="typ" translate="no"></h1>
+                                <span class="visitors" id="visitors" translate="no" data-nosnippet></span>
+                                <span class="anonymous-messages" id="anonymous-messages" translate="no"
+                                    data-nosnippet></span>
 
+                            </div>
+                        </div>
+
+                        <p class="bio" hidden></p>
+
+                        <div class="profile-actions">
+                            <div class="profile-action-row">
+                                <button type="button" id="floatingTriggerButton" class="floating-trigger-button"
+                                    data-i18n="anonymousMessageAction" data-nosnippet>Anonymous Message</button>
+                                <button type="button" id="profileCollapseToggle" class="profile-collapse-toggle"
+                                    aria-controls="profileBiodata" aria-expanded="false" data-i18n="closeProfile">
+                                    Close profile
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-
-                <p class="bio" hidden></p>
-
-                <div class="profile-actions">
-                    <div class="profile-action-row">
-                        <button type="button" id="floatingTriggerButton" class="floating-trigger-button"
-                            data-i18n="message" data-nosnippet>Message</button>
-                        <button type="button" id="copyLinkButton" class="copy-link-button" data-i18n="copyLink"
-                            data-nosnippet>Copy Link</button>
-                    </div>
+                <div class="profile-intro-panel profile-landing-panel">
+                    <section class="profile-landing" id="profileLanding" aria-labelledby="profileLandingTitle"
+                        aria-hidden="false">
+                        <div class="profile-landing-content">
+                            <p class="profile-landing-stat" id="profileLandingStat" aria-live="off"></p>
+                            <h2 id="profileLandingTitle" data-i18n="landingTitle">Hi, I'm Wahyuna.</h2>
+                            <p class="profile-landing-description" data-i18n="landingDescription">
+                                Find my social links, projects, and send me an anonymous message.
+                            </p>
+                            <div class="profile-landing-actions">
+                                <button type="button" id="landingAnonymousMessageButton"
+                                    class="landing-action-primary">
+                                    <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
+                                    <span data-i18n="anonymousMessageAction">Anonymous Message</span>
+                                </button>
+                                <button type="button" id="profileExpandButton" class="landing-action-secondary"
+                                    aria-controls="profileBiodata" aria-expanded="false" data-i18n="viewProfile">
+                                    View profile
+                                </button>
+                            </div>
+                        </div>
+                    </section>
                 </div>
-
             </div>
 
             <div class="connect">
@@ -614,6 +616,22 @@
         </section>
     </div>
 
+    <div class="history-delete-backdrop hidden" id="emailContactConfirmBackdrop">
+        <section class="history-delete-dialog" id="emailContactConfirmDialog" role="alertdialog" aria-modal="true"
+            aria-labelledby="emailContactConfirmTitle" aria-describedby="emailContactConfirmDescription">
+            <h2 id="emailContactConfirmTitle" data-i18n="emailContactTitle">Kirim email?</h2>
+            <p id="emailContactConfirmDescription" data-i18n="emailContactDescription">
+                Ingin mengirim pesan ke email contact@wahyuna.my.id?
+            </p>
+            <div class="history-delete-actions">
+                <button type="button" class="history-delete-cancel" id="emailContactConfirmCancel"
+                    data-i18n="cancel">Batal</button>
+                <button type="button" class="copy-link-confirm-button" id="emailContactConfirmSend"
+                    data-i18n="send">Kirim</button>
+            </div>
+        </section>
+    </div>
+
     <div class="history-delete-backdrop hidden" id="smartwatchModeConfirmBackdrop">
         <section class="history-delete-dialog" id="smartwatchModeConfirmDialog" role="alertdialog" aria-modal="true"
             aria-labelledby="smartwatchModeConfirmTitle" aria-describedby="smartwatchModeConfirmDescription">
@@ -662,6 +680,10 @@
             </button>
         </div>
         <nav class="sidebar-links" aria-label="Site information">
+            <button class="sidebar-link-btn" id="copyProfileLinkSidebarButton" type="button">
+                <i class="sidebar-icon fa-solid fa-link" aria-hidden="true"></i>
+                <span data-i18n="copyLink">Copy Link</span>
+            </button>
             <button class="sidebar-link-btn" id="languageSettingsButton" type="button"
                 aria-haspopup="dialog" aria-controls="languageDialog" data-i18n-aria-label="language">
                 <i class="sidebar-icon fa-solid fa-globe" aria-hidden="true"></i>
@@ -1059,9 +1081,9 @@
 
 
 
-    <script src="language.js?v=1.3.46"></script>
+    <script src="language.js?v=1.3.52"></script>
     <script src="encrypted-storage.js"></script>
-    <script src="main.js?v=1.3.46"></script>
+    <script src="main.js?v=1.3.55"></script>
     <script src="number-of-senders.js"></script>
 
 </body>

@@ -76,18 +76,30 @@ applyInterfaceLanguage();
 const mode_button = document.getElementById("th");
 const sidebarModeButton = document.getElementById('sidebarThemeToggle');
 const floatingTriggerButton = document.getElementById("floatingTriggerButton");
-const copyLinkButton = document.getElementById("copyLinkButton");
+const copyProfileLinkSidebarButton = document.getElementById('copyProfileLinkSidebarButton');
+const profileCollapseToggle = document.getElementById('profileCollapseToggle');
+const profileExpandButton = document.getElementById('profileExpandButton');
+const profileLanding = document.getElementById('profileLanding');
+const profileBiodata = document.getElementById('profileBiodata');
+const profileIntro = document.getElementById('profileIntro');
+const landingAnonymousMessageButton = document.getElementById('landingAnonymousMessageButton');
+const landingAnonymousMessageLabel = landingAnonymousMessageButton?.querySelector('span');
 const copyLinkConfirmBackdrop = document.getElementById('copyLinkConfirmBackdrop');
 const copyLinkConfirmCancel = document.getElementById('copyLinkConfirmCancel');
 const copyLinkConfirm = document.getElementById('copyLinkConfirm');
+const emailContactConfirmBackdrop = document.getElementById('emailContactConfirmBackdrop');
+const emailContactConfirmCancel = document.getElementById('emailContactConfirmCancel');
+const emailContactConfirmSend = document.getElementById('emailContactConfirmSend');
 const smartwatchModeConfirmBackdrop = document.getElementById('smartwatchModeConfirmBackdrop');
 const smartwatchModeStay = document.getElementById('smartwatchModeStay');
 const smartwatchModeReturn = document.getElementById('smartwatchModeReturn');
-const smartwatchNavbarReturn = document.getElementById('smartwatchNavbarReturn');
 const typing = document.getElementById("typ");
 let profileName = '';
 let profileBio = 'I want to explore the universe.';
 let copyLinkConfirmTrigger = null;
+let emailContactConfirmTrigger = null;
+let pendingEmailContactHref = '';
+let profileIntroAnimation = null;
 
 function openCopyLinkConfirmDialog(trigger) {
     if (!copyLinkConfirmBackdrop) return;
@@ -116,9 +128,105 @@ async function copyProfileLink() {
     }
 }
 
-copyLinkButton?.addEventListener('click', () => {
-    openCopyLinkConfirmDialog(copyLinkButton);
+copyProfileLinkSidebarButton?.addEventListener('click', () => {
+    const sidebarIsOpen = siteSidebar?.classList.contains('open');
+    const restoreFocusTarget = sidebarIsOpen && !persistentSidebarMedia.matches
+        ? sidebarToggle
+        : copyProfileLinkSidebarButton;
+    if (sidebarIsOpen && !persistentSidebarMedia.matches) closeSiteSidebar(false);
+    openCopyLinkConfirmDialog(restoreFocusTarget);
 });
+
+function openEmailContactConfirmDialog(href, trigger) {
+    if (!emailContactConfirmBackdrop) return;
+
+    pendingEmailContactHref = href;
+    emailContactConfirmTrigger = trigger;
+    emailContactConfirmBackdrop.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    emailContactConfirmCancel?.focus();
+}
+
+function closeEmailContactConfirmDialog() {
+    if (!emailContactConfirmBackdrop) return;
+
+    emailContactConfirmBackdrop.classList.add('hidden');
+    document.body.style.overflow = floatingCommentIsOpen || linkSearchIsOpen ? 'hidden' : '';
+    pendingEmailContactHref = '';
+    emailContactConfirmTrigger?.focus();
+    emailContactConfirmTrigger = null;
+}
+
+emailContactConfirmCancel?.addEventListener('click', closeEmailContactConfirmDialog);
+emailContactConfirmBackdrop?.addEventListener('click', event => {
+    if (event.target === emailContactConfirmBackdrop) closeEmailContactConfirmDialog();
+});
+emailContactConfirmSend?.addEventListener('click', () => {
+    const href = pendingEmailContactHref;
+    closeEmailContactConfirmDialog();
+    if (href) window.location.href = href;
+});
+document.addEventListener('keydown', event => {
+    if (
+        event.key === 'Escape' &&
+        emailContactConfirmBackdrop &&
+        !emailContactConfirmBackdrop.classList.contains('hidden')
+    ) {
+        closeEmailContactConfirmDialog();
+    }
+});
+
+function setProfileCollapsed(isCollapsed) {
+    const pullRefreshContent = document.getElementById('pullRefreshContent');
+    if (!pullRefreshContent) return;
+
+    if (pullRefreshContent.classList.contains('profile-collapsed') === isCollapsed) return;
+
+    const startHeight = profileIntro?.getBoundingClientRect().height;
+    profileIntroAnimation?.cancel();
+    profileIntroAnimation = null;
+    if (profileIntro && startHeight !== undefined) {
+        profileIntro.style.height = `${startHeight}px`;
+    }
+
+    pullRefreshContent.classList.toggle('profile-collapsed', isCollapsed);
+    profileLanding?.setAttribute('aria-hidden', String(!isCollapsed));
+    profileBiodata?.setAttribute('aria-hidden', String(isCollapsed));
+    profileCollapseToggle?.setAttribute('aria-expanded', String(!isCollapsed));
+    profileExpandButton?.setAttribute('aria-expanded', String(!isCollapsed));
+
+    if (profileIntro && startHeight !== undefined) {
+        profileIntro.style.height = 'auto';
+        const endHeight = profileIntro.getBoundingClientRect().height;
+        profileIntro.style.height = `${startHeight}px`;
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion || Math.abs(endHeight - startHeight) < 1) {
+            profileIntro.style.removeProperty('height');
+        } else {
+            const animation = profileIntro.animate(
+                [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
+                {
+                    duration: 360,
+                    easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+                    fill: 'forwards'
+                }
+            );
+            profileIntroAnimation = animation;
+            animation.onfinish = () => {
+                if (profileIntroAnimation !== animation) return;
+                profileIntro.style.removeProperty('height');
+                animation.cancel();
+                profileIntroAnimation = null;
+            };
+        }
+    }
+
+    (isCollapsed ? profileExpandButton : profileCollapseToggle)?.focus({ preventScroll: true });
+}
+
+profileCollapseToggle?.addEventListener('click', () => setProfileCollapsed(true));
+profileExpandButton?.addEventListener('click', () => setProfileCollapsed(false));
 
 copyLinkConfirmCancel?.addEventListener('click', closeCopyLinkConfirmDialog);
 copyLinkConfirm?.addEventListener('click', async () => {
@@ -143,9 +251,6 @@ function closeSmartwatchModeConfirm() {
 
     smartwatchModeConfirmBackdrop.classList.add('hidden');
     document.body.style.overflow = floatingCommentIsOpen ? 'hidden' : '';
-    if (document.documentElement.classList.contains('smartwatch-nonwatch')) {
-        document.documentElement.classList.add('smartwatch-controls-visible');
-    }
 }
 
 smartwatchModeStay?.addEventListener('click', closeSmartwatchModeConfirm);
@@ -155,7 +260,6 @@ const returnToStandardLayout = () => {
     window.location.replace(url.href);
 };
 smartwatchModeReturn?.addEventListener('click', returnToStandardLayout);
-smartwatchNavbarReturn?.addEventListener('click', returnToStandardLayout);
 smartwatchModeConfirmBackdrop?.addEventListener('click', event => {
     if (event.target === smartwatchModeConfirmBackdrop) closeSmartwatchModeConfirm();
 });
@@ -246,13 +350,6 @@ async function load_mode() {
         return;
     }
 
-    // if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    //     document.body.classList.remove('bright');
-    // } else {
-    //     document.body.classList.add('bright');
-    // }
-
-    document.body.classList.add('bright');
 }
 
 async function _apply_() {
@@ -328,7 +425,7 @@ modalBackdrop?.addEventListener('click', event => {
 });
 profilePopupCopy?.addEventListener('click', () => {
     closeModal(false);
-    copyLinkButton?.click();
+    openCopyLinkConfirmDialog(profileImg);
 });
 profilePopupMessage?.addEventListener('click', () => {
     closeModal(false);
@@ -910,11 +1007,11 @@ function updateFloatingLabelText() {
         ? translate('shortMessage')
         : translate('message');
     if (floatingCommentTitleText) floatingCommentTitleText.textContent = compactLabel;
-    if (floatingTriggerButton) {
-        floatingTriggerButton.textContent = window.innerWidth < 380
-            ? translate('message')
-            : translate('anonymousMessageAction');
-    }
+    const anonymousMessageLabel = window.innerWidth <= 457
+        ? translate('message')
+        : translate('anonymousMessageAction');
+    if (floatingTriggerButton) floatingTriggerButton.textContent = anonymousMessageLabel;
+    if (landingAnonymousMessageLabel) landingAnonymousMessageLabel.textContent = anonymousMessageLabel;
     if (floatingSubmitText) floatingSubmitText.textContent = translate('send');
 }
 
@@ -1200,6 +1297,9 @@ validateFloatingForm();
 autoGrowTextarea();
 
 floatingTriggerButton?.addEventListener('click', () => {
+    setFloatingCommentOpen(true);
+});
+landingAnonymousMessageButton?.addEventListener('click', () => {
     setFloatingCommentOpen(true);
 });
 floatingCommentClose.addEventListener('click', () => setFloatingCommentOpen(false));
@@ -2434,22 +2534,15 @@ function setupLinkSlideCarousel(carousel, initialSlideIndex = 0) {
                         currentUrl
                     );
                 } else if (index !== 2 && isFromMeQuery) {
-                    if (
-                        index === 1 &&
-                        window.history.state?.[profileSlideHistoryKey] === 'from-me'
-                    ) {
-                        window.history.back();
-                    } else {
-                        currentUrl.searchParams.delete('k');
-                        window.history.replaceState(
-                            {
-                                ...(window.history.state ?? {}),
-                                [profileSlideHistoryKey]: index === 0 ? 'all' : 'social'
-                            },
-                            '',
-                            currentUrl
-                        );
-                    }
+                    currentUrl.searchParams.delete('k');
+                    window.history.replaceState(
+                        {
+                            ...(window.history.state ?? {}),
+                            [profileSlideHistoryKey]: index === 0 ? 'all' : 'social'
+                        },
+                        '',
+                        currentUrl
+                    );
                 }
             }, 180);
         }
@@ -2635,6 +2728,11 @@ async function handleLinkCardClick(event, container) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     event.preventDefault();
+    if (card.classList.contains('contact') && href.toLowerCase().startsWith('mailto:')) {
+        openEmailContactConfirmDialog(href, mainLink);
+        return;
+    }
+
     const target = mainLink.getAttribute('target') || '_self';
     if (container === linkSearchResults) {
         try {

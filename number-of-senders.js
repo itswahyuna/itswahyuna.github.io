@@ -2,6 +2,8 @@ const statsStorageKey = "__x7f3a91c2b6e4d8a__";
 const statsSessionKey = `${statsStorageKey}-fetched`;
 let statsFetchAttempted = false;
 let latestStats = null;
+let landingStatsInterval = null;
+let landingStatsTimeout = null;
 
 function getStatsLabel(key) {
     const translatedLabel = window.translateInterface?.(key);
@@ -32,8 +34,48 @@ function formatCount(number) {
     return number.toString();
 }
 
+function renderLandingStats(stats) {
+    const statElement = document.getElementById("profileLandingStat");
+    if (!statElement) return;
+
+    const getMessage = (key, count, fallback) => {
+        const template = window.translateInterface?.(key);
+        const label = typeof template === "string" && template !== key
+            ? template
+            : fallback;
+        return label.replace("{count}", formatCount(count));
+    };
+    const messages = [
+        getMessage("landingVisitStat", stats.visitors, "This website has been visited {count} times"),
+        getMessage("landingMessageStat", stats.totalMessages, "Wahyuna has received {count} anonymous messages")
+    ];
+
+    window.clearInterval(landingStatsInterval);
+    window.clearTimeout(landingStatsTimeout);
+    landingStatsInterval = null;
+    landingStatsTimeout = null;
+    statElement.classList.remove("is-changing");
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        statElement.textContent = messages.join(" · ");
+        return;
+    }
+
+    let activeMessage = 0;
+    statElement.textContent = messages[activeMessage];
+    landingStatsInterval = window.setInterval(() => {
+        statElement.classList.add("is-changing");
+        landingStatsTimeout = window.setTimeout(() => {
+            activeMessage = (activeMessage + 1) % messages.length;
+            statElement.textContent = messages[activeMessage];
+            statElement.classList.remove("is-changing");
+        }, 220);
+    }, 3800);
+}
+
 function renderStats(stats) {
     latestStats = stats;
+    renderLandingStats(stats);
     const visitorsElement = document.getElementById("visitors");
     const messagesElement = document.getElementById("anonymous-messages");
 
