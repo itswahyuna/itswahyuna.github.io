@@ -547,20 +547,20 @@
     }
 
     .profile-intro {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 1fr 0fr;
-        overflow: hidden;
+        position: relative;
     }
 
     .profile-intro-panel {
         min-width: 0;
         min-height: 0;
-        overflow: hidden;
-        transition: opacity 0.22s ease, transform 0.36s ease, visibility 0s linear 0.36s;
+        transition:
+            opacity 0.28s ease,
+            transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0s linear 0.52s;
     }
 
     .profile-biodata-panel {
+        position: relative;
         opacity: 1;
         transform: none;
         visibility: visible;
@@ -568,15 +568,12 @@
     }
 
     .profile-landing-panel {
+        position: absolute;
+        inset: 0;
         opacity: 0;
-        transform: translateY(12px);
+        transform: translate3d(0, 24px, 0) scale(0.985);
         visibility: hidden;
         pointer-events: none;
-    }
-
-    #pullRefreshContent.profile-collapsed .profile-intro {
-        grid-template-rows: 0fr 1fr;
-        overflow: visible;
     }
 
     #pullRefreshContent.profile-collapsed {
@@ -584,7 +581,13 @@
     }
 
     #pullRefreshContent.profile-collapsed .profile-landing-panel {
+        position: relative;
         overflow: visible;
+        opacity: 1;
+        transform: none;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
     }
 
     #pullRefreshContent.profile-collapsed .profile-landing {
@@ -593,19 +596,13 @@
     }
 
     #pullRefreshContent.profile-collapsed .profile-biodata-panel {
+        position: absolute;
+        inset: 0 0 auto;
         opacity: 0;
-        transform: translateY(-12px);
+        transform: translate3d(0, -100%, 0) scale(0.985);
         visibility: hidden;
         pointer-events: none;
-        transition-delay: 0s, 0s, 0.36s;
-    }
-
-    #pullRefreshContent.profile-collapsed .profile-landing-panel {
-        opacity: 1;
-        transform: none;
-        visibility: visible;
-        pointer-events: auto;
-        transition-delay: 0s;
+        transition-delay: 0s, 0s, 0.52s;
     }
 
     .profile-landing {
@@ -707,34 +704,9 @@
         line-height: 1.08;
     }
 
-    #profileLanding h2,
-    .profile-landing-stat,
-    .profile-landing-description,
-    .profile-landing-actions {
-        opacity: 0;
-        transform: translateY(12px);
-        transition: opacity 0.5s ease, transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    #pullRefreshContent.profile-collapsed #profileLanding h2,
-    #pullRefreshContent.profile-collapsed .profile-landing-stat,
-    #pullRefreshContent.profile-collapsed .profile-landing-description,
-    #pullRefreshContent.profile-collapsed .profile-landing-actions {
-        opacity: 1;
-        transform: none;
-    }
-
-    #pullRefreshContent.profile-collapsed .profile-landing-description {
-        transition-delay: 0.1s;
-    }
-
     #pullRefreshContent.profile-collapsed .profile-landing-stat.is-changing {
         opacity: 0;
         transform: translateY(-5px);
-    }
-
-    #pullRefreshContent.profile-collapsed .profile-landing-actions {
-        transition-delay: 0.2s;
     }
 
     .profile-landing-description {
@@ -820,15 +792,22 @@
         color: #172033;
     }
 
-    body.bright .profile-landing::before,
     body.soft-dark .profile-landing::before {
         background-image: none;
         opacity: 0;
         animation: none;
     }
 
+    body.bright .profile-landing::before {
+        background-image: url("assets/spacel.webp");
+        background-size: contain;
+        opacity: 0.72;
+        transform: none;
+        animation: none;
+    }
+
     body.bright .profile-landing::after {
-        background: transparent;
+        background: rgba(255, 255, 255, 0.22);
     }
 
     body.bright .profile-landing-description {
@@ -903,10 +882,7 @@
             animation: none;
         }
 
-        #profileLanding h2,
         .profile-landing-stat,
-        .profile-landing-description,
-        .profile-landing-actions,
         .profile-landing-actions button {
             transition-duration: 0.01ms;
             transition-delay: 0s !important;
@@ -4306,6 +4282,35 @@
         line-height: 1.45;
     }
 
+    .email-contact-address {
+        display: flex;
+        width: fit-content;
+        align-items: center;
+        gap: 7px;
+        margin: 10px auto 0;
+        padding: 6px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        color: inherit;
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+    }
+
+    .email-contact-address i {
+        color: #8ab4f8;
+    }
+
+    body.bright .email-contact-address {
+        border-color: rgba(15, 23, 42, 0.12);
+        background: rgba(15, 23, 42, 0.045);
+    }
+
+    body.bright .email-contact-address i {
+        color: #2563eb;
+    }
+
     body.bright .history-delete-dialog p {
         color: rgba(35, 38, 45, 0.66);
     }
@@ -7436,11 +7441,46 @@ body:not(.bright) .profile-landing-actions .landing-action-secondary:hover {
 
 @media (max-width: 600px) {
     #pullRefreshContent.profile-collapsed .profile-landing {
-        min-height: calc(clamp(230px, 32vh, 340px) + var(--landing-navbar-height) + 20px);
+        min-height: calc(clamp(230px, 32vh, 340px) + var(--landing-navbar-height));
     }
 
     .profile-landing-content {
         gap: 24px;
+    }
+}
+
+@media (max-width: 760px) {
+    #profileLinkCarousel {
+        overflow-x: visible;
+    }
+
+    body:not(.scrolled):not(.soft-dark):has(#pullRefreshContent.profile-collapsed) .top-navbar,
+    body:not(.scrolled):not(.soft-dark):has(#pullRefreshContent.profile-collapsed) .top-navbar-inner {
+        background: transparent;
+    }
+
+    body:not(.scrolled):not(.soft-dark):has(#pullRefreshContent.profile-collapsed) .top-navbar {
+        border-bottom-color: transparent;
+    }
+
+    #pullRefreshContent.profile-collapsed .profile-landing {
+        margin-bottom: 0;
+    }
+
+    .connect {
+        margin-top: 0;
+    }
+
+    #pullRefreshContent:not(.profile-collapsed) .profile-biodata-panel .biodata {
+        padding-bottom: 8px;
+    }
+
+    #profileLinkCarousel .link-slide-nav.is-stuck {
+        padding-top: 0;
+    }
+
+    body:has(#profileLinkCarousel .link-slide-nav.is-stuck) .top-navbar {
+        border-bottom-color: transparent;
     }
 }
 

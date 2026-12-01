@@ -5,6 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <script>
+        if (
+            window.location.hostname === "wahyuna.my.id" ||
+            (window.location.hostname === "www.wahyuna.my.id" && window.location.protocol !== "https:")
+        ) {
+            const canonicalUrl = new URL(window.location.href);
+            canonicalUrl.protocol = "https:";
+            canonicalUrl.hostname = "www.wahyuna.my.id";
+            canonicalUrl.port = "";
+            document.documentElement.style.visibility = "hidden";
+            window.location.replace(canonicalUrl.href);
+        }
+
         const manualSmartwatchMode = new URLSearchParams(window.location.search).get("open") === "smartwatch";
         const smartwatchViewport = window.matchMedia("(max-width: 320px) and (max-height: 420px)");
         window.__smartwatchNeedsConfirmation = manualSmartwatchMode && !smartwatchViewport.matches;
@@ -203,13 +215,13 @@
                         aria-controls="siteSidebar" aria-expanded="false">
                         <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
-                    <button class="top-navbar-brand" id="scrollToTopButton" type="button"
-                        aria-label="Scroll to top" translate="no" data-nosnippet>WAHYUNA</button>
+                    <button class="top-navbar-brand" id="scrollToTopButton" type="button" aria-label="Scroll to top"
+                        translate="no" data-nosnippet>WAHYUNA</button>
                 </div>
                 <div class="top-navbar-actions">
                     <button id="searchToggle" class="theme-toggle-btn search-toggle-btn" type="button"
-                        aria-label="Search links" data-i18n-aria-label="searchLinks"
-                        aria-controls="linkSearchBackdrop" aria-expanded="false">
+                        aria-label="Search links" data-i18n-aria-label="searchLinks" aria-controls="linkSearchBackdrop"
+                        aria-expanded="false">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                     </button>
                     <button id="th" class="theme-toggle-btn" type="button" aria-label="Appearance"
@@ -242,8 +254,7 @@
                         <div class="profile-main">
                             <img class="profile-img" src="assets/wahyuna.jpeg"
                                 alt="Wahyuna - Professional Profile Picture" role="button" tabindex="0"
-                                aria-haspopup="dialog" aria-controls="imageModal"
-                                aria-label="Open Wahyuna's profile">
+                                aria-haspopup="dialog" aria-controls="imageModal" aria-label="Open Wahyuna's profile">
 
                             <div class="text">
 
@@ -276,11 +287,10 @@
                             <p class="profile-landing-stat" id="profileLandingStat" aria-live="off"></p>
                             <h2 id="profileLandingTitle" data-i18n="landingTitle">Hi, I'm Wahyuna.</h2>
                             <p class="profile-landing-description" data-i18n="landingDescription">
-                                Find my social links, projects, and send me an anonymous message.
+                                See my social media links and projects, or send me an anonymous message.
                             </p>
                             <div class="profile-landing-actions">
-                                <button type="button" id="landingAnonymousMessageButton"
-                                    class="landing-action-primary">
+                                <button type="button" id="landingAnonymousMessageButton" class="landing-action-primary">
                                     <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
                                     <span data-i18n="anonymousMessageAction">Anonymous Message</span>
                                 </button>
@@ -408,8 +418,7 @@
                         <section class="link-slide" id="profile-from-me-panel" role="tabpanel"
                             aria-labelledby="profile-from-me-tab">
                             <h2 class="link-slide-title" data-i18n="projects">Projects</h2>
-                            <div class="links" id="fromMeCards" aria-busy="true"
-                                aria-label="Projects by Wahyuna">
+                            <div class="links" id="fromMeCards" aria-busy="true" aria-label="Projects by Wahyuna">
                                 <div class="link-card-skeleton" aria-hidden="true">
                                     <span class="link-skeleton-icon"></span>
                                     <span class="link-skeleton-text">
@@ -497,12 +506,10 @@
                     </div>
                 </div>
                 <div class="profile-popup-actions">
-                    <button type="button" class="profile-popup-action" id="profilePopupMessage"
-                        data-i18n="message">
+                    <button type="button" class="profile-popup-action" id="profilePopupMessage" data-i18n="message">
                         Message
                     </button>
-                    <button type="button" class="profile-popup-action" id="profilePopupCopy"
-                        data-i18n="copyLink">
+                    <button type="button" class="profile-popup-action" id="profilePopupCopy" data-i18n="copyLink">
                         Copy Link
                     </button>
                 </div>
@@ -552,15 +559,13 @@
 
                 <label class="floating-field" data-nosnippet>
                     <span data-i18n="message">Message</span>
-                    <textarea name="message" rows="3" maxlength="1000"
-                        data-i18n-placeholder="anonymousMessage"
+                    <textarea name="message" rows="3" maxlength="1000" data-i18n-placeholder="anonymousMessage"
                         placeholder="Enter your anonymous message"></textarea>
                 </label>
 
                 <div class="floating-actions" data-nosnippet>
                     <button type="button" class="floating-history-toggle" id="sentHistoryToggle"
-                        aria-label="Show my messages" data-i18n-aria-label="showMyMessages"
-                        aria-expanded="false">
+                        aria-label="Show my messages" data-i18n-aria-label="showMyMessages" aria-expanded="false">
                         <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
                         <span data-i18n="myMessages">My Messages</span>
                     </button>
@@ -570,8 +575,8 @@
             </form>
         </div>
 
-        <section class="sent-history hidden" id="sentHistory" aria-label="My messages"
-            data-i18n-aria-label="myMessages" aria-hidden="true">
+        <section class="sent-history hidden" id="sentHistory" aria-label="My messages" data-i18n-aria-label="myMessages"
+            aria-hidden="true">
             <div class="sent-history-header">
                 <span data-i18n="myMessages">My Messages</span>
                 <button type="button" id="sentHistoryClose" aria-label="Close sent messages"
@@ -620,8 +625,12 @@
         <section class="history-delete-dialog" id="emailContactConfirmDialog" role="alertdialog" aria-modal="true"
             aria-labelledby="emailContactConfirmTitle" aria-describedby="emailContactConfirmDescription">
             <h2 id="emailContactConfirmTitle" data-i18n="emailContactTitle">Kirim email?</h2>
-            <p id="emailContactConfirmDescription" data-i18n="emailContactDescription">
-                Ingin mengirim pesan ke email contact@wahyuna.my.id?
+            <p id="emailContactConfirmDescription">
+                <span data-i18n="emailContactDescription">Ingin mengirim pesan ke alamat email ini?</span>
+                <span class="email-contact-address" dir="ltr">
+                    <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                    contact@wahyuna.my.id
+                </span>
             </p>
             <div class="history-delete-actions">
                 <button type="button" class="history-delete-cancel" id="emailContactConfirmCancel"
@@ -659,8 +668,8 @@
             </div>
             <div class="link-action-buttons">
                 <button type="button" class="link-action-button" id="linkActionOpen" data-i18n="open">Open</button>
-                <button type="button" class="link-action-button" id="linkActionCopy"
-                    data-i18n="copyLink">Copy Link</button>
+                <button type="button" class="link-action-button" id="linkActionCopy" data-i18n="copyLink">Copy
+                    Link</button>
                 <button type="button" class="link-action-button link-action-remove-history" id="linkActionRemoveHistory"
                     data-i18n="removeFromSearchHistory" hidden>Remove from Search History</button>
             </div>
@@ -684,8 +693,8 @@
                 <i class="sidebar-icon fa-solid fa-link" aria-hidden="true"></i>
                 <span data-i18n="copyLink">Copy Link</span>
             </button>
-            <button class="sidebar-link-btn" id="languageSettingsButton" type="button"
-                aria-haspopup="dialog" aria-controls="languageDialog" data-i18n-aria-label="language">
+            <button class="sidebar-link-btn" id="languageSettingsButton" type="button" aria-haspopup="dialog"
+                aria-controls="languageDialog" data-i18n-aria-label="language">
                 <i class="sidebar-icon fa-solid fa-globe" aria-hidden="true"></i>
                 <span data-i18n="language">Language</span>
             </button>
@@ -755,8 +764,8 @@
                 <p id="themeDialogStatus"></p>
             </div>
             <div class="language-options-clip">
-                <div class="language-options" role="group" id="themeOptions"
-                    data-i18n-aria-label="appearanceOptions" aria-label="Appearance options">
+                <div class="language-options" role="group" id="themeOptions" data-i18n-aria-label="appearanceOptions"
+                    aria-label="Appearance options">
                     <button type="button" class="language-option" data-theme-option="bright" aria-pressed="false">
                         <span data-i18n="lightMode">Light Mode</span>
                         <i class="language-current-mark fa-solid fa-check" aria-hidden="true" hidden></i>

@@ -4,6 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    if (
+      window.location.hostname === "wahyuna.my.id" ||
+      (window.location.hostname === "www.wahyuna.my.id" && window.location.protocol !== "https:")
+    ) {
+      const canonicalUrl = new URL(window.location.href);
+      canonicalUrl.protocol = "https:";
+      canonicalUrl.hostname = "www.wahyuna.my.id";
+      canonicalUrl.port = "";
+      document.documentElement.style.visibility = "hidden";
+      window.location.replace(canonicalUrl.href);
+    }
+  </script>
   <meta name="theme-color" content="#f2f2f7">
   <title>Itswahyuna | Admin</title>
 
