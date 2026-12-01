@@ -24,7 +24,7 @@ const interfaceTranslations = {
         lightMode: 'Light Mode',
         appearance: 'Appearance',
         appearanceOptions: 'Appearance options',
-        softDarkMode: 'Mode Redup',
+        softDarkMode: 'Dim Dark',
         changingAppearance: 'Changing appearance...',
         switchToDark: 'Switch to dark mode',
         switchToLight: 'Switch to light mode',
