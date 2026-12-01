@@ -1005,8 +1005,6 @@ floatingCommentWidget?.addEventListener('click', (event) => {
     }
 });
 
-const floatingLabelMeasureContext = document.createElement('canvas').getContext('2d');
-
 function updateFloatingLabelText() {
     const compactLabel = window.innerWidth <= 160
         ? translate('shortMessage')
@@ -1018,24 +1016,17 @@ function updateFloatingLabelText() {
     const getButtonLabel = (button, labelElement) => {
         if (!button || !labelElement) return;
 
-        const bounds = button.getBoundingClientRect();
-        if (!bounds.width || !floatingLabelMeasureContext) {
+        if (!button.getBoundingClientRect().width) {
             labelElement.textContent = fullMessageLabel;
             return;
         }
 
-        const buttonStyle = getComputedStyle(button);
-        const labelStyle = getComputedStyle(labelElement);
-        const icon = button.querySelector('i');
-        const gap = Number.parseFloat(buttonStyle.columnGap || buttonStyle.gap) || 0;
-        const availableWidth = button.clientWidth -
-            (Number.parseFloat(buttonStyle.paddingLeft) || 0) -
-            (Number.parseFloat(buttonStyle.paddingRight) || 0) -
-            (icon ? icon.getBoundingClientRect().width + gap : 0);
-        floatingLabelMeasureContext.font = labelStyle.font;
-        const label = [fullMessageLabel, messageLabel, shortMessageLabel]
-            .find(candidate => floatingLabelMeasureContext.measureText(candidate).width <= availableWidth);
-        labelElement.textContent = label || shortMessageLabel;
+        const candidates = [fullMessageLabel, messageLabel, shortMessageLabel];
+        for (const candidate of candidates) {
+            labelElement.textContent = candidate;
+            if (labelElement.scrollWidth <= labelElement.clientWidth + 1) return;
+        }
+        labelElement.textContent = shortMessageLabel;
     };
 
     getButtonLabel(floatingTriggerButton, floatingTriggerLabel);
@@ -1993,6 +1984,7 @@ async function selectMode(mode) {
 
     document.body.classList.remove('bright', 'soft-dark');
     if (mode !== 'dark') document.body.classList.add(mode);
+    updateFloatingLabelText();
     change_modee();
     syncModeDialog();
 
