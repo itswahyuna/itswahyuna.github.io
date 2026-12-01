@@ -800,10 +800,10 @@
 
     body.bright .profile-landing::before {
         background-image: url("assets/spacel.webp");
-        background-size: contain;
+        background-size: cover;
         opacity: 0.72;
-        transform: none;
-        animation: none;
+        transform: scale(1.02);
+        animation: spaceBackgroundDrift 48s ease-in-out infinite alternate;
     }
 
     body.bright .profile-landing::after {
@@ -1042,6 +1042,12 @@
         min-height: calc(100dvh - var(--biodata-height, 0px));
         align-items: flex-start;
         transition: height 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    html.apple-touch-device #profileLinkCarousel .link-slides {
+        overflow-x: hidden;
+        scroll-snap-type: none;
+        touch-action: pan-y;
     }
 
     .link-slides::-webkit-scrollbar {
@@ -7175,6 +7181,10 @@ body.soft-dark .link-search-results .link-card {
     .profile-landing {
         margin-left: calc(50% - 50vw - 120px);
     }
+
+    .profile-landing::before {
+        background-position: calc(50% + 120px) center;
+    }
 }
 
 @media (min-width: 760px) {
@@ -7275,6 +7285,13 @@ body.soft-dark .link-search-results .link-card {
 
     .connect {
         margin-top: 0;
+    }
+
+    .profile-landing::before,
+    body.bright .profile-landing::before {
+        background-size: contain;
+        transform: none;
+        animation: none;
     }
 }
 
