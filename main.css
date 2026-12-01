@@ -739,6 +739,9 @@
         font-weight: 650;
         line-height: 1.25;
         text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
         transition:
@@ -1538,6 +1541,8 @@
         letter-spacing: 0.01em;
         transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         cursor: pointer;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
@@ -3589,13 +3594,13 @@
     }
 
     ::selection {
-        background: #bdbdbd;
-        color: #111;
+        background: #f2f2f2;
+        color: #010203;
     }
 
     ::-moz-selection {
-        background: #bdbdbd;
-        color: #111;
+        background: #f2f2f2;
+        color: #010203;
     }
 
 
@@ -6443,9 +6448,16 @@ body:not(.bright) .sender-toast {
     color: var(--ios-label);
 }
 
-body:not(.bright) ::selection {
-    background: rgba(10, 132, 255, 0.42);
+body.bright ::selection,
+body.bright ::-moz-selection {
+    background: #111;
     color: #fff;
+}
+
+body.soft-dark ::selection,
+body.soft-dark ::-moz-selection {
+    background: #e8e9ed;
+    color: #25272d;
 }
 
 body:not(.bright) .site-sidebar,
@@ -7376,8 +7388,19 @@ body:not(.bright) .sent-history-compose:hover {
     line-height: 1.25;
     letter-spacing: normal;
     text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     box-shadow: none;
     transition: background-color 0.2s ease, border-color 0.28s ease, transform 0.18s ease;
+}
+
+.profile-landing-actions .landing-action-primary span,
+#floatingTriggerLabel {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .profile-action-row .profile-collapse-toggle:hover,

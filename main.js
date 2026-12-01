@@ -76,6 +76,7 @@ applyInterfaceLanguage();
 const mode_button = document.getElementById("th");
 const sidebarModeButton = document.getElementById('sidebarModeToggle');
 const floatingTriggerButton = document.getElementById("floatingTriggerButton");
+const floatingTriggerLabel = document.getElementById('floatingTriggerLabel');
 const copyProfileLinkSidebarButton = document.getElementById('copyProfileLinkSidebarButton');
 const profileCollapseToggle = document.getElementById('profileCollapseToggle');
 const profileExpandButton = document.getElementById('profileExpandButton');
@@ -1004,16 +1005,41 @@ floatingCommentWidget?.addEventListener('click', (event) => {
     }
 });
 
+const floatingLabelMeasureContext = document.createElement('canvas').getContext('2d');
+
 function updateFloatingLabelText() {
     const compactLabel = window.innerWidth <= 160
         ? translate('shortMessage')
         : translate('message');
     if (floatingCommentTitleText) floatingCommentTitleText.textContent = compactLabel;
-    const anonymousMessageLabel = window.innerWidth <= 457
-        ? translate('message')
-        : translate('anonymousMessageAction');
-    if (floatingTriggerButton) floatingTriggerButton.textContent = anonymousMessageLabel;
-    if (landingAnonymousMessageLabel) landingAnonymousMessageLabel.textContent = anonymousMessageLabel;
+    const fullMessageLabel = translate('anonymousMessageAction');
+    const messageLabel = translate('message');
+    const shortMessageLabel = translate('shortMessage');
+    const getButtonLabel = (button, labelElement) => {
+        if (!button || !labelElement) return;
+
+        const bounds = button.getBoundingClientRect();
+        if (!bounds.width || !floatingLabelMeasureContext) {
+            labelElement.textContent = fullMessageLabel;
+            return;
+        }
+
+        const buttonStyle = getComputedStyle(button);
+        const labelStyle = getComputedStyle(labelElement);
+        const icon = button.querySelector('i');
+        const gap = Number.parseFloat(buttonStyle.columnGap || buttonStyle.gap) || 0;
+        const availableWidth = button.clientWidth -
+            (Number.parseFloat(buttonStyle.paddingLeft) || 0) -
+            (Number.parseFloat(buttonStyle.paddingRight) || 0) -
+            (icon ? icon.getBoundingClientRect().width + gap : 0);
+        floatingLabelMeasureContext.font = labelStyle.font;
+        const label = [fullMessageLabel, messageLabel, shortMessageLabel]
+            .find(candidate => floatingLabelMeasureContext.measureText(candidate).width <= availableWidth);
+        labelElement.textContent = label || shortMessageLabel;
+    };
+
+    getButtonLabel(floatingTriggerButton, floatingTriggerLabel);
+    getButtonLabel(landingAnonymousMessageButton, landingAnonymousMessageLabel);
     if (floatingSubmitText) floatingSubmitText.textContent = translate('send');
 }
 
@@ -1322,6 +1348,9 @@ window.addEventListener('resize', () => {
     updateFloatingLabelText();
     syncSheetMode();
 });
+const floatingLabelResizeObserver = new ResizeObserver(updateFloatingLabelText);
+if (floatingTriggerButton) floatingLabelResizeObserver.observe(floatingTriggerButton);
+if (landingAnonymousMessageButton) floatingLabelResizeObserver.observe(landingAnonymousMessageButton);
 
 // API
 const API = "https://wahyunaserver.wahyunadragon.workers.dev/am";
@@ -2677,15 +2706,7 @@ async function loadLinkCards({ refresh = false } = {}) {
     cardContainers.forEach((container, containerIndex) => {
         const cards = previousCards[containerIndex];
         const skeletonCount = cards.length || 4;
-        if (refresh) {
-            const hasEntered = container.classList.contains('initial-cards-entered');
-            container.classList.remove('initial-cards-entered');
-            if (hasEntered) {
-                container.classList.remove('initial-link-cards');
-            } else {
-                container.classList.add('initial-link-cards');
-            }
-        } else {
+        if (!refresh) {
             container.classList.add('initial-link-cards');
             container.classList.remove('initial-cards-entered');
         }
