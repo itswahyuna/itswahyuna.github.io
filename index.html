@@ -110,7 +110,7 @@
     }
     </script>
     <link rel="preload" as="image" href="assets/space.webp" type="image/webp" fetchpriority="high">
-    <link rel="stylesheet" href="main.css?v=1.3.95">
+    <link rel="stylesheet" href="main.css?v=1.3.106">
 
 
 </head>
@@ -223,13 +223,13 @@
                         translate="no" data-nosnippet>WAHYUNA</button>
                 </div>
                 <div class="top-navbar-actions">
-                    <button id="searchToggle" class="theme-toggle-btn search-toggle-btn" type="button"
+                    <button id="searchToggle" class="mode-toggle-btn search-toggle-btn" type="button"
                         aria-label="Search links" data-i18n-aria-label="searchLinks" aria-controls="linkSearchBackdrop"
                         aria-expanded="false">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                     </button>
-                    <button id="th" class="theme-toggle-btn" type="button" aria-label="Appearance"
-                        data-i18n-aria-label="appearance" aria-haspopup="dialog" aria-controls="themeBackdrop">
+                    <button id="th" class="mode-toggle-btn" type="button" aria-label="Appearance"
+                        data-i18n-aria-label="appearance" aria-haspopup="dialog" aria-controls="modeBackdrop">
                         <i class="fa-solid fa-moon" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -699,8 +699,13 @@
             </button>
             <button class="sidebar-link-btn" id="languageSettingsButton" type="button" aria-haspopup="dialog"
                 aria-controls="languageDialog" data-i18n-aria-label="language">
-                <i class="sidebar-icon fa-solid fa-globe" aria-hidden="true"></i>
+                <i class="sidebar-icon fa-solid fa-language" aria-hidden="true"></i>
                 <span data-i18n="language">Language</span>
+            </button>
+            <button class="sidebar-link-btn sidebar-mode-toggle" id="sidebarModeToggle" type="button"
+                aria-haspopup="dialog" aria-controls="modeBackdrop">
+                <i class="sidebar-icon sidebar-icon-mode fa-solid fa-moon" aria-hidden="true"></i>
+                <span data-i18n="appearance">Appearance</span>
             </button>
             <button class="sidebar-link-btn" type="button" data-policy-type="privacy">
                 <i class="sidebar-icon sidebar-icon-privacy fa-solid fa-shield-halved" aria-hidden="true"></i>
@@ -713,11 +718,6 @@
             <button class="sidebar-link-btn" type="button" data-policy-type="version">
                 <i class="sidebar-icon fa-solid fa-circle-info" aria-hidden="true"></i>
                 <span data-i18n="version">Version</span>
-            </button>
-            <button class="sidebar-link-btn sidebar-theme-toggle" id="sidebarThemeToggle" type="button"
-                aria-haspopup="dialog" aria-controls="themeBackdrop">
-                <i class="sidebar-icon sidebar-icon-theme fa-solid fa-moon" aria-hidden="true"></i>
-                <span data-i18n="appearance">Appearance</span>
             </button>
         </nav>
         <p class="sidebar-copyright">© 2026 Wahyuna</p>
@@ -760,38 +760,38 @@
         </section>
     </div>
 
-    <div class="language-backdrop theme-backdrop" id="themeBackdrop" aria-hidden="true">
-        <section class="language-dialog theme-dialog" id="themeDialog" role="dialog" aria-modal="true"
-            aria-labelledby="themeDialogTitle" aria-describedby="themeDialogStatus">
+    <div class="language-backdrop mode-backdrop" id="modeBackdrop" aria-hidden="true">
+        <section class="language-dialog mode-dialog" id="modeDialog" role="dialog" aria-modal="true"
+            aria-labelledby="modeDialogTitle" aria-describedby="modeDialogStatus">
             <div class="language-dialog-heading">
-                <h2 id="themeDialogTitle" data-i18n="appearance">Appearance</h2>
-                <p id="themeDialogStatus"></p>
+                <h2 id="modeDialogTitle" data-i18n="appearance">Appearance</h2>
+                <p id="modeDialogStatus"></p>
             </div>
             <div class="language-options-clip">
-                <div class="language-options" role="group" id="themeOptions" data-i18n-aria-label="appearanceOptions"
+                <div class="language-options" role="group" id="modeOptions" data-i18n-aria-label="appearanceOptions"
                     aria-label="Appearance options">
-                    <button type="button" class="language-option" data-theme-option="bright" aria-pressed="false">
+                    <button type="button" class="language-option" data-mode-option="bright" aria-pressed="false">
                         <span data-i18n="lightMode">Light Mode</span>
                         <i class="language-current-mark fa-solid fa-check" aria-hidden="true" hidden></i>
                     </button>
-                    <button type="button" class="language-option" data-theme-option="dark" aria-pressed="false">
+                    <button type="button" class="language-option" data-mode-option="dark" aria-pressed="false">
                         <span data-i18n="darkMode">Dark Mode</span>
                         <i class="language-current-mark fa-solid fa-check" aria-hidden="true" hidden></i>
                     </button>
-                    <button type="button" class="language-option theme-soft-option" data-theme-option="soft-dark"
+                    <button type="button" class="language-option mode-soft-option" data-mode-option="soft-dark"
                         aria-pressed="false">
-                        <span data-i18n="softDarkMode">Dim Dark</span>
+                        <span data-i18n="softDarkMode">Mode Redup</span>
                         <i class="language-current-mark fa-solid fa-check" aria-hidden="true" hidden></i>
                     </button>
                 </div>
             </div>
-            <button type="button" class="language-cancel" id="themeCancel" data-i18n="cancel">Cancel</button>
+            <button type="button" class="language-cancel" id="modeCancel" data-i18n="cancel">Cancel</button>
         </section>
     </div>
 
-    <div class="theme-loading-overlay" id="themeLoadingOverlay" aria-hidden="true">
-        <div class="theme-loading-card" role="status" aria-live="polite">
-            <span class="theme-loading-spinner" aria-hidden="true">
+    <div class="mode-loading-overlay" id="modeLoadingOverlay" aria-hidden="true">
+        <div class="mode-loading-card" role="status" aria-live="polite">
+            <span class="mode-loading-spinner" aria-hidden="true">
                 <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
             </span>
             <span data-i18n="changingAppearance">Changing appearance...</span>
@@ -968,7 +968,7 @@
         }
 
         async function openPolicyModal(policyType) {
-            const titleElement = document.getElementById('policyModalTitle');
+            const policyModalTitle = document.getElementById('policyModalTitle');
             const body = document.getElementById('policyBody');
             const backdrop = document.getElementById('policyBackdrop');
             const modal = document.getElementById('policyModal');
@@ -979,7 +979,7 @@
             };
             const selectedPolicy = policies[policyType];
 
-            if (!titleElement || !body || !backdrop || !modal) {
+            if (!policyModalTitle || !body || !backdrop || !modal) {
                 console.error('error');
                 return;
             }
@@ -997,7 +997,7 @@
                 tos: 'termsOfService',
                 version: 'version'
             };
-            titleElement.textContent = window.translateInterface(policyTitleKeys[policyType]);
+            policyModalTitle.textContent = window.translateInterface(policyTitleKeys[policyType]);
             if (policyType === 'version') {
                 showVersionLoading(body);
             } else {
@@ -1067,7 +1067,7 @@
             const backdrop = document.getElementById('policyBackdrop');
             const modal = document.getElementById('policyModal');
             const body = document.getElementById('policyBody');
-            const titleElement = document.getElementById('policyModalTitle');
+            const policyModalTitle = document.getElementById('policyModalTitle');
 
             if (!backdrop || !modal) return;
 
@@ -1083,7 +1083,7 @@
 
                 clearPolicyCloseCleanup(modal);
                 body?.replaceChildren();
-                titleElement?.replaceChildren();
+                policyModalTitle?.replaceChildren();
             };
 
             policyCloseHandler = resetPolicyContent;
@@ -1094,9 +1094,9 @@
 
 
 
-    <script src="language.js?v=1.3.52"></script>
+    <script src="language.js?v=1.3.54"></script>
     <script src="encrypted-storage.js"></script>
-    <script src="main.js?v=1.3.55"></script>
+    <script src="main.js?v=1.3.68"></script>
     <script src="number-of-senders.js"></script>
 
 </body>

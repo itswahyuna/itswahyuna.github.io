@@ -44,25 +44,25 @@ const archiveStorageKey =
 let currentMessages = [];
 let currentView = "inbox";
 
-async function applySavedTheme() {
-    const savedTheme = await encryptedStorage.getItem("mode") ??
+async function applySavedMode() {
+    const savedMode = await encryptedStorage.getItem("mode") ??
         await encryptedStorage.getItem("modea") ??
         await encryptedStorage.getItem("wahyuna-theme");
-    const isBright = savedTheme !== "dark";
+    const isBright = savedMode !== "dark";
 
     document.body.classList.toggle("bright", isBright);
     document.querySelector('meta[name="theme-color"]').content =
         isBright ? "#f2f2f7" : "#000000";
 }
 
-applySavedTheme().catch(error => {
-    console.error("Unable to load saved theme preference", error);
+applySavedMode().catch(error => {
+    console.error("Unable to load saved mode preference", error);
 });
 
 window.addEventListener("storage", event => {
     if (event.key === "mode" || event.key === "modea" || event.key === "wahyuna-theme") {
-        applySavedTheme().catch(error => {
-            console.error("Unable to update saved theme preference", error);
+        applySavedMode().catch(error => {
+            console.error("Unable to update saved mode preference", error);
         });
     }
 });

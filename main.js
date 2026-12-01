@@ -74,7 +74,7 @@ function applyInterfaceLanguage() {
 applyInterfaceLanguage();
 
 const mode_button = document.getElementById("th");
-const sidebarModeButton = document.getElementById('sidebarThemeToggle');
+const sidebarModeButton = document.getElementById('sidebarModeToggle');
 const floatingTriggerButton = document.getElementById("floatingTriggerButton");
 const copyProfileLinkSidebarButton = document.getElementById('copyProfileLinkSidebarButton');
 const profileCollapseToggle = document.getElementById('profileCollapseToggle');
@@ -280,25 +280,26 @@ if (window.__smartwatchNeedsConfirmation && smartwatchModeConfirmBackdrop) {
 }
 
 function change_mode() {
-    const metaThemes = document.querySelectorAll('meta[name="theme-color"]');
-    if (!metaThemes.length) return;
+    const colorMetaTags = document.querySelectorAll('meta[name="theme-color"]');
+    if (!colorMetaTags.length) return;
     const color = document.body.classList.contains('bright')
         ? '#ffffff'
         : document.body.classList.contains('soft-dark') ? '#25272d' : '#010203';
-    metaThemes.forEach((metaTheme) => {
-        metaTheme.content = color;
+    colorMetaTags.forEach((metaTag) => {
+        metaTag.content = color;
     });
 }
 
 function change_modee() {
-    const themeColor = document.querySelector('meta[name="theme-color"]');
+    const modeColorMeta = document.querySelector('meta[name="theme-color"]');
     const isBright = document.body.classList.contains('bright');
     const isSoftDark = document.body.classList.contains('soft-dark');
 
-    if (!themeColor) return;
+    if (!modeColorMeta) return;
 
+    const nextModeLabel = isBright ? 'darkMode' : 'lightMode';
     const nextModeIcon = isBright ? 'fa-moon' : isSoftDark ? 'fa-circle-half-stroke' : 'fa-sun';
-    const themeColorValue = isBright ? '#ffffff' : isSoftDark ? '#25272d' : '#010203';
+    const modeColorValue = isBright ? '#ffffff' : isSoftDark ? '#25272d' : '#010203';
     [mode_button, sidebarModeButton].forEach(button => {
         if (!button) return;
         const icon = button.querySelector('i');
@@ -306,11 +307,11 @@ function change_modee() {
             icon.classList.remove('fa-moon', 'fa-sun');
             icon.classList.add('fa-solid', nextModeIcon);
         }
-        button.setAttribute('aria-label', translate('appearance'));
+        button.setAttribute('aria-label', translate(nextModeLabel));
     });
     const sidebarModeText = sidebarModeButton?.querySelector('span');
-    if (sidebarModeText) sidebarModeText.textContent = translate('appearance');
-    themeColor.setAttribute('content', themeColorValue);
+    if (sidebarModeText) sidebarModeText.textContent = translate(nextModeLabel);
+    modeColorMeta.setAttribute('content', modeColorValue);
 
     change_mode();
 }
@@ -325,27 +326,27 @@ async function save_mode() {
 }
 
 async function load_mode() {
-    const savedTheme = await encryptedStorage.getItem('mode') ??
+    const savedMode = await encryptedStorage.getItem('mode') ??
         await encryptedStorage.getItem('modea') ??
         await encryptedStorage.getItem('wahyuna-theme');
 
-    if (savedTheme === 'dark' || savedTheme === 'bright' || savedTheme === 'soft-dark') {
-        await encryptedStorage.setItem('mode', savedTheme);
+    if (savedMode === 'dark' || savedMode === 'bright' || savedMode === 'soft-dark') {
+        await encryptedStorage.setItem('mode', savedMode);
     }
     await encryptedStorage.removeItem('modea');
     await encryptedStorage.removeItem('wahyuna-theme');
 
     document.body.classList.remove('bright', 'soft-dark');
-    if (savedTheme === 'dark') {
+    if (savedMode === 'dark') {
         return;
     }
 
-    if (savedTheme === 'bright') {
+    if (savedMode === 'bright') {
         document.body.classList.add('bright');
         return;
     }
 
-    if (savedTheme === 'soft-dark') {
+    if (savedMode === 'soft-dark') {
         document.body.classList.add('soft-dark');
         return;
     }
@@ -564,6 +565,7 @@ loadProfile();
         const wait = Math.max(0, minLoaderMs - (performance.now() - loaderStart));
         setTimeout(() => {
             pageLoader.classList.add('hidden');
+            window.dispatchEvent(new Event('page-loader-hiding'));
             setTimeout(() => {
                 if (pageLoader?.parentNode) pageLoader.parentNode.removeChild(pageLoader);
                 document.body.classList.remove('page-loading');
@@ -1889,81 +1891,81 @@ function closeLanguageDialog(restoreFocus = true) {
     languageDialogTrigger = null;
 }
 
-const themeBackdrop = document.getElementById('themeBackdrop');
-const themeCancel = document.getElementById('themeCancel');
-const themeLoadingOverlay = document.getElementById('themeLoadingOverlay');
-let themeDialogTrigger = null;
-let themePreviousOverflow = '';
+const modeBackdrop = document.getElementById('modeBackdrop');
+const modeCancel = document.getElementById('modeCancel');
+const modeLoadingOverlay = document.getElementById('modeLoadingOverlay');
+let modeDialogTrigger = null;
+let modePreviousOverflow = '';
 
-function getCurrentTheme() {
+function getCurrentMode() {
     if (document.body.classList.contains('bright')) return 'bright';
     if (document.body.classList.contains('soft-dark')) return 'soft-dark';
     return 'dark';
 }
 
-function syncThemeDialog() {
-    const themeLabels = {
+function syncModeDialog() {
+    const modeLabels = {
         bright: 'lightMode',
         dark: 'darkMode',
         'soft-dark': 'softDarkMode'
     };
-    const currentTheme = getCurrentTheme();
-    const status = document.getElementById('themeDialogStatus');
+    const currentMode = getCurrentMode();
+    const status = document.getElementById('modeDialogStatus');
     if (status) {
-        status.textContent = `${translate('currentlyUsing')}: ${translate(themeLabels[currentTheme])}`;
+        status.textContent = `${translate('currentlyUsing')}: ${translate(modeLabels[currentMode])}`;
     }
 
-    themeBackdrop?.querySelectorAll('[data-theme-option]').forEach(option => {
-        const isCurrent = option.dataset.themeOption === currentTheme;
+    modeBackdrop?.querySelectorAll('[data-mode-option]').forEach(option => {
+        const isCurrent = option.dataset.modeOption === currentMode;
         option.setAttribute('aria-pressed', String(isCurrent));
         option.querySelector('.language-current-mark').hidden = !isCurrent;
     });
 }
 
-function openThemeDialog(trigger) {
-    if (!themeBackdrop || themeBackdrop.classList.contains('open')) return;
+function openModeDialog(trigger) {
+    if (!modeBackdrop || modeBackdrop.classList.contains('open')) return;
 
     const closeSidebar = !persistentSidebarMedia.matches && siteSidebar?.classList.contains('open');
     if (closeSidebar) closeSiteSidebar(false);
-    themeDialogTrigger = closeSidebar ? sidebarToggle : trigger;
-    themePreviousOverflow = document.body.style.overflow;
+    modeDialogTrigger = closeSidebar ? sidebarToggle : trigger;
+    modePreviousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    syncThemeDialog();
-    themeBackdrop.classList.add('open');
-    themeBackdrop.setAttribute('aria-hidden', 'false');
-    themeBackdrop.querySelector('[data-theme-option][aria-pressed="true"]')?.focus({ preventScroll: true });
+    syncModeDialog();
+    modeBackdrop.classList.add('open');
+    modeBackdrop.setAttribute('aria-hidden', 'false');
+    modeBackdrop.querySelector('[data-mode-option][aria-pressed="true"]')?.focus({ preventScroll: true });
 }
 
-function closeThemeDialog(restoreFocus = true) {
-    if (!themeBackdrop?.classList.contains('open')) return;
+function closeModeDialog(restoreFocus = true) {
+    if (!modeBackdrop?.classList.contains('open')) return;
 
-    themeBackdrop.classList.remove('open');
-    themeBackdrop.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = themePreviousOverflow;
-    if (restoreFocus) themeDialogTrigger?.focus({ preventScroll: true });
-    themeDialogTrigger = null;
+    modeBackdrop.classList.remove('open');
+    modeBackdrop.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = modePreviousOverflow;
+    if (restoreFocus) modeDialogTrigger?.focus({ preventScroll: true });
+    modeDialogTrigger = null;
 }
 
-async function selectTheme(theme) {
-    if (!['bright', 'dark', 'soft-dark'].includes(theme)) {
-        throw new Error(`Unsupported appearance mode: ${theme}`);
+async function selectMode(mode) {
+    if (!['bright', 'dark', 'soft-dark'].includes(mode)) {
+        throw new Error(`Unsupported appearance mode: ${mode}`);
     }
 
-    if (theme === getCurrentTheme()) {
-        closeThemeDialog();
+    if (mode === getCurrentMode()) {
+        closeModeDialog();
         return;
     }
 
-    const focusTarget = themeDialogTrigger;
-    themeLoadingOverlay?.classList.add('visible');
-    themeLoadingOverlay?.setAttribute('aria-hidden', 'false');
-    closeThemeDialog(false);
+    const focusTarget = modeDialogTrigger;
+    modeLoadingOverlay?.classList.add('visible');
+    modeLoadingOverlay?.setAttribute('aria-hidden', 'false');
+    closeModeDialog(false);
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     document.body.classList.remove('bright', 'soft-dark');
-    if (theme !== 'dark') document.body.classList.add(theme);
+    if (mode !== 'dark') document.body.classList.add(mode);
     change_modee();
-    syncThemeDialog();
+    syncModeDialog();
 
     const [saveResult] = await Promise.allSettled([
         save_mode(),
@@ -1974,11 +1976,11 @@ async function selectTheme(theme) {
         console.error('Could not save appearance preference.', saveResult.reason);
     }
 
-    themeLoadingOverlay?.classList.remove('visible');
-    themeLoadingOverlay?.setAttribute('aria-hidden', 'true');
+    modeLoadingOverlay?.classList.remove('visible');
+    modeLoadingOverlay?.setAttribute('aria-hidden', 'true');
     focusTarget?.focus({ preventScroll: true });
-    themeDialogTrigger = null;
-    if (saveFailed) toastt('Unable to save theme preference');
+    modeDialogTrigger = null;
+    if (saveFailed) toastt('Unable to save mode preference');
 }
 
 function selectInterfaceLanguage(language) {
@@ -1988,7 +1990,7 @@ function selectInterfaceLanguage(language) {
 
     currentInterfaceLanguage = language;
     applyInterfaceLanguage();
-    syncThemeDialog();
+    syncModeDialog();
     syncTypingState();
     updateFloatingLabelText();
     change_modee();
@@ -2012,14 +2014,14 @@ languageBackdrop?.querySelectorAll('[data-language-option]').forEach(option => {
     option.addEventListener('click', () => selectInterfaceLanguage(option.dataset.languageOption));
 });
 
-mode_button?.addEventListener('click', () => openThemeDialog(mode_button));
-sidebarModeButton?.addEventListener('click', () => openThemeDialog(sidebarModeButton));
-themeCancel?.addEventListener('click', () => closeThemeDialog());
-themeBackdrop?.addEventListener('click', event => {
-    if (event.target === themeBackdrop) closeThemeDialog();
+mode_button?.addEventListener('click', () => openModeDialog(mode_button));
+sidebarModeButton?.addEventListener('click', () => openModeDialog(sidebarModeButton));
+modeCancel?.addEventListener('click', () => closeModeDialog());
+modeBackdrop?.addEventListener('click', event => {
+    if (event.target === modeBackdrop) closeModeDialog();
 });
-themeBackdrop?.querySelectorAll('[data-theme-option]').forEach(option => {
-    option.addEventListener('click', () => selectTheme(option.dataset.themeOption));
+modeBackdrop?.querySelectorAll('[data-mode-option]').forEach(option => {
+    option.addEventListener('click', () => selectMode(option.dataset.modeOption));
 });
 
 sidebarToggle?.addEventListener('click', () => {
@@ -2040,8 +2042,8 @@ siteSidebar?.addEventListener('click', event => {
     if (policyType) window.openPolicyModal(policyType);
 });
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && themeBackdrop?.classList.contains('open')) {
-        closeThemeDialog();
+    if (event.key === 'Escape' && modeBackdrop?.classList.contains('open')) {
+        closeModeDialog();
         return;
     }
     if (event.key === 'Escape' && languageBackdrop?.classList.contains('open')) {
@@ -2318,6 +2320,29 @@ function setupLinkSlideCarousel(carousel, initialSlideIndex = 0) {
         slides.style.setProperty('--biodata-height', `${biodata.getBoundingClientRect().height}px`);
     };
     const profileSlideHistoryKey = '__profileLinkSlide';
+    const getSlideQueryValue = index => index === 1 ? 'social' : index === 2 ? 'projects' : null;
+    const getSlideHistoryValue = index => index === 1 ? 'social' : index === 2 ? 'projects' : 'all';
+    const getSlideIndexFromUrl = (url, state) => {
+        const queryValue = url.searchParams.get('k');
+        if (queryValue === 'social') return 1;
+        if (queryValue === 'projects' || queryValue === 'from-me') return 2;
+
+        if (queryValue === null) {
+            const stateValue = state?.[profileSlideHistoryKey];
+            if (stateValue === 'social') return 1;
+            if (stateValue === 'projects' || stateValue === 'from-me') return 2;
+        }
+
+        return 0;
+    };
+    const syncSlideQueryValue = (url, index) => {
+        const queryValue = getSlideQueryValue(index);
+        if (queryValue === null) {
+            url.searchParams.delete('k');
+        } else {
+            url.searchParams.set('k', queryValue);
+        }
+    };
     let profileSlideUrlTimer;
     let activeSlideUpdateTimer;
     let requestedSlideIndex = null;
@@ -2421,6 +2446,40 @@ function setupLinkSlideCarousel(carousel, initialSlideIndex = 0) {
         });
     };
 
+    const revealInitialCards = index => {
+        if (carousel.id !== 'profileLinkCarousel') return;
+        const pageLoader = document.getElementById('pageLoader');
+        if (pageLoader && !pageLoader.classList.contains('hidden')) return;
+
+        const links = panels[index]?.querySelector('.links.initial-link-cards');
+        const bounds = links?.getBoundingClientRect();
+        if (
+            !links ||
+            !bounds ||
+            bounds.bottom <= 0 ||
+            bounds.top >= window.innerHeight ||
+            links.classList.contains('initial-cards-entered') ||
+            !links.querySelector('.link-card')
+        ) return;
+
+        links.classList.add('initial-cards-entered');
+    };
+    const activateSlide = index => {
+        setActiveTab(index);
+        revealInitialCards(index);
+    };
+    const revealActiveInitialCards = () => {
+        const activeIndex = tabs.findIndex(tab => tab.classList.contains('active'));
+        if (activeIndex !== -1) revealInitialCards(activeIndex);
+    };
+
+    if (carousel.id === 'profileLinkCarousel') {
+        window.addEventListener('profile-links-loaded', revealActiveInitialCards);
+        window.addEventListener('page-loader-hiding', revealActiveInitialCards);
+        window.addEventListener('scroll', revealActiveInitialCards, { passive: true });
+        window.addEventListener('resize', revealActiveInitialCards);
+    }
+
     const scrollToSlideImmediately = index => {
         const previousScrollBehavior = slides.style.scrollBehavior;
         slides.style.scrollBehavior = 'auto';
@@ -2439,7 +2498,7 @@ function setupLinkSlideCarousel(carousel, initialSlideIndex = 0) {
         const targetIndex = Math.min(Math.max(index, 0), panels.length - 1);
         clearTimeout(activeSlideUpdateTimer);
         requestedSlideIndex = null;
-        setActiveTab(targetIndex);
+        activateSlide(targetIndex);
         scrollToSlideImmediately(targetIndex);
         updateActiveSlideHeight();
     };
@@ -2447,40 +2506,33 @@ function setupLinkSlideCarousel(carousel, initialSlideIndex = 0) {
     let profileSlideHistoryReady = false;
     if (carousel.id === 'profileLinkCarousel') {
         const currentUrl = new URL(window.location.href);
-        const isFromMeQuery = currentUrl.searchParams.get('k') === 'from-me';
-        if (isFromMeQuery) {
-            currentUrl.searchParams.delete('k');
-            window.history.replaceState(
-                { ...(window.history.state ?? {}), [profileSlideHistoryKey]: 'all' },
-                '',
-                currentUrl
-            );
-
-            const fromMeUrl = new URL(currentUrl);
-            fromMeUrl.searchParams.set('k', 'from-me');
-            window.history.pushState(
-                { ...(window.history.state ?? {}), [profileSlideHistoryKey]: 'from-me' },
-                '',
-                fromMeUrl
-            );
-            setActiveSlideFromHistory(2);
-            profileSlideHistoryReady = true;
-        } else {
-            window.history.replaceState(
-                { ...(window.history.state ?? {}), [profileSlideHistoryKey]: 'all' },
-                '',
-                currentUrl
-            );
-            setActiveSlideFromHistory(0);
-            profileSlideHistoryReady = true;
-        }
+        const initialSlideIndex = getSlideIndexFromUrl(currentUrl, window.history.state);
+        syncSlideQueryValue(currentUrl, initialSlideIndex);
+        window.history.replaceState(
+            {
+                ...(window.history.state ?? {}),
+                [profileSlideHistoryKey]: getSlideHistoryValue(initialSlideIndex)
+            },
+            '',
+            currentUrl
+        );
+        setActiveSlideFromHistory(initialSlideIndex);
+        profileSlideHistoryReady = true;
 
         window.addEventListener('popstate', event => {
             clearTimeout(profileSlideUrlTimer);
-            const routeIsFromMe = new URL(window.location.href).searchParams.get('k') === 'from-me' ||
-                event.state?.[profileSlideHistoryKey] === 'from-me';
-            const routeIsAll = event.state?.[profileSlideHistoryKey] === 'all';
-            setActiveSlideFromHistory(routeIsFromMe ? 2 : routeIsAll ? 0 : 1);
+            const currentUrl = new URL(window.location.href);
+            const slideIndex = getSlideIndexFromUrl(currentUrl, event.state);
+            syncSlideQueryValue(currentUrl, slideIndex);
+            window.history.replaceState(
+                {
+                    ...(event.state ?? {}),
+                    [profileSlideHistoryKey]: getSlideHistoryValue(slideIndex)
+                },
+                '',
+                currentUrl
+            );
+            setActiveSlideFromHistory(slideIndex);
         });
     }
 
@@ -2495,7 +2547,7 @@ function setupLinkSlideCarousel(carousel, initialSlideIndex = 0) {
                     ? 'auto'
                     : 'smooth'
             });
-            setActiveTab(index);
+            activateSlide(index);
             updateActiveSlideHeight();
         });
     });
@@ -2503,6 +2555,7 @@ function setupLinkSlideCarousel(carousel, initialSlideIndex = 0) {
     slides.addEventListener('scroll', () => {
         const index = getActiveSlideIndex();
         if (requestedSlideIndex !== null) {
+            revealInitialCards(requestedSlideIndex);
             const targetLeft = panels[requestedSlideIndex].offsetLeft;
             if (Math.abs(slides.scrollLeft - targetLeft) <= 1) {
                 requestedSlideIndex = null;
@@ -2511,12 +2564,12 @@ function setupLinkSlideCarousel(carousel, initialSlideIndex = 0) {
                 clearTimeout(activeSlideUpdateTimer);
                 activeSlideUpdateTimer = window.setTimeout(() => {
                     requestedSlideIndex = null;
-                    setActiveTab(Math.min(Math.max(getActiveSlideIndex(), 0), tabs.length - 1));
+                    activateSlide(Math.min(Math.max(getActiveSlideIndex(), 0), tabs.length - 1));
                 }, 180);
             }
         }
         if (requestedSlideIndex === null) {
-            setActiveTab(Math.min(Math.max(index, 0), tabs.length - 1));
+            activateSlide(Math.min(Math.max(index, 0), tabs.length - 1));
         }
         updateActiveSlideHeight();
 
@@ -2525,25 +2578,20 @@ function setupLinkSlideCarousel(carousel, initialSlideIndex = 0) {
             profileSlideUrlTimer = window.setTimeout(() => {
                 if (!profileSlideHistoryReady) return;
                 const currentUrl = new URL(window.location.href);
-                const isFromMeQuery = currentUrl.searchParams.get('k') === 'from-me';
-                if (index === 2 && !isFromMeQuery) {
-                    currentUrl.searchParams.set('k', 'from-me');
-                    window.history.pushState(
-                        { ...(window.history.state ?? {}), [profileSlideHistoryKey]: 'from-me' },
-                        '',
-                        currentUrl
-                    );
-                } else if (index !== 2 && isFromMeQuery) {
-                    currentUrl.searchParams.delete('k');
-                    window.history.replaceState(
-                        {
-                            ...(window.history.state ?? {}),
-                            [profileSlideHistoryKey]: index === 0 ? 'all' : 'social'
-                        },
-                        '',
-                        currentUrl
-                    );
-                }
+                const slideIndex = Math.min(Math.max(index, 0), tabs.length - 1);
+                const queryValue = getSlideQueryValue(slideIndex);
+                const stateValue = getSlideHistoryValue(slideIndex);
+                if (
+                    currentUrl.searchParams.get('k') === queryValue &&
+                    window.history.state?.[profileSlideHistoryKey] === stateValue
+                ) return;
+
+                syncSlideQueryValue(currentUrl, slideIndex);
+                window.history.pushState(
+                    { ...(window.history.state ?? {}), [profileSlideHistoryKey]: stateValue },
+                    '',
+                    currentUrl
+                );
             }, 180);
         }
     }, { passive: true });
@@ -2629,6 +2677,18 @@ async function loadLinkCards({ refresh = false } = {}) {
     cardContainers.forEach((container, containerIndex) => {
         const cards = previousCards[containerIndex];
         const skeletonCount = cards.length || 4;
+        if (refresh) {
+            const hasEntered = container.classList.contains('initial-cards-entered');
+            container.classList.remove('initial-cards-entered');
+            if (hasEntered) {
+                container.classList.remove('initial-link-cards');
+            } else {
+                container.classList.add('initial-link-cards');
+            }
+        } else {
+            container.classList.add('initial-link-cards');
+            container.classList.remove('initial-cards-entered');
+        }
         if (refresh) container.classList.add('refreshing-cards');
         container.setAttribute('aria-busy', 'true');
         container.replaceChildren(...Array.from(
