@@ -1,18 +1,18 @@
-const CACHE_NAME = "wahyuna-v1.3.124";
+const CACHE_NAME = "wahyuna-v1.3.125";
 const CACHE_FILES = [ 
     "./", 
     "./index.html",
     "./manifest.json",
     "./encrypted-storage.js",
-    "./language.js?v=1.3.67",
+    "./language.js?v=1.3.68",
     "./assets/wahyuna-192.png",
     "./assets/wahyuna-512.png",
     "./assets/wahyuna-i.png",
     "./assets/wahyuna.webp",
     "./assets/wahyuna-l.webp",
-    "./main.js?v=1.3.84",
+    "./main.js?v=1.3.85",
     "./number-of-senders.js",
-    "./main.css?v=1.3.135",
+    "./main.css?v=1.3.136",
     "./assets/wahyuna.jpeg",
     "./assets/instagram.webp",
     "./assets/github.webp",

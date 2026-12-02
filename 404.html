@@ -88,13 +88,25 @@
             border-bottom-color: currentColor;
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 600px) {
+            main {
+                margin: 60px auto 0;
+            }
+
+            .logo {
+                position: absolute;
+                top: 0;
+                left: 0;
+                z-index: 1;
+                margin: 0;
+            }
+
             .error-layout {
-                gap: 16px;
+                grid-template-columns: minmax(0, 1fr);
             }
 
             .error-icon {
-                font-size: clamp(3.5rem, 16vw, 5rem);
+                display: none;
             }
         }
     </style>
