@@ -46,6 +46,15 @@ async function copySourceDirectory(sourceDirectory, destinationDirectory) {
 
 await copySourceDirectory(root, outputDirectory);
 
+const additionalErrorCodes = ['400', '401', '403', '500', '503'];
+const notFoundPage = await readFile(resolve(outputDirectory, '404.html'), 'utf8');
+for (const errorCode of additionalErrorCodes) {
+    await writeFile(
+        resolve(outputDirectory, `${errorCode}.html`),
+        notFoundPage.replaceAll('404', errorCode)
+    );
+}
+
 async function minifyDirectory(directory) {
     const entries = await readdir(directory, { withFileTypes: true });
 

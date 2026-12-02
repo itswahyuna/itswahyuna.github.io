@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, follow">
+    <meta name="theme-color" content="#010203">
+    <title>404 | Wahyuna</title>
+    <link rel="icon" href="/assets/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            margin: 0;
+            padding: 24px;
+            background: #010203;
+            color: #a6adbb;
+            font-family: Poppins, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        main {
+            width: min(100%, 760px);
+            margin: clamp(72px, 16vh, 150px) auto 0;
+        }
+
+        .logo {
+            display: block;
+            width: auto;
+            height: clamp(72px, 9vw, 104px);
+            margin-bottom: 30px;
+        }
+
+        .error-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: clamp(24px, 6vw, 72px);
+        }
+
+        .message {
+            margin: 0;
+            overflow-wrap: anywhere;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            line-height: 1.6;
+        }
+
+        .error-heading {
+            margin: 0 0 14px;
+            color: #f5f7fb;
+            font-size: clamp(1.2rem, 4vw, 1.55rem);
+            font-weight: 650;
+        }
+
+        .error-icon {
+            color: #a6adbb;
+            font-size: clamp(5rem, 11vw, 9rem);
+            line-height: 1;
+        }
+
+        .message code {
+            color: inherit;
+            font: inherit;
+        }
+
+        .contact {
+            margin: 14px 0 0;
+            font-size: .95rem;
+            line-height: 1.6;
+        }
+
+        .contact a {
+            color: #d9e3f2;
+            font-weight: 600;
+            text-decoration: none;
+            text-underline-offset: 4px;
+            border-bottom: 1px solid rgba(217, 227, 242, .55);
+        }
+
+        .contact a:hover,
+        .contact a:focus-visible {
+            color: #fff;
+            border-bottom-color: currentColor;
+        }
+
+        @media (max-width: 480px) {
+            .error-layout {
+                gap: 16px;
+            }
+
+            .error-icon {
+                font-size: clamp(3.5rem, 16vw, 5rem);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <img class="logo" src="/assets/wahyuna.webp" alt="Wahyuna">
+        <div class="error-layout">
+            <section>
+                <h1 class="error-heading">ERROR 404</h1>
+                <p class="message">The requested URL <code id="notFoundUrl"></code> was not found on this server.</p>
+                <p class="contact">For help with this issue, please contact us by email at <a
+                        href="mailto:contact@wahyuna.my.id">contact@wahyuna.my.id</a>.</p>
+            </section>
+            <i class="error-icon fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        </div>
+    </main>
+    <script>
+        const requestedUrl = window.location.pathname + window.location.search;
+        document.getElementById("notFoundUrl").textContent = requestedUrl;
+    </script>
+</body>
+
+</html>
