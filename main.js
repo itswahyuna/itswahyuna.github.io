@@ -3158,18 +3158,12 @@ function openLinkSearch(initialQuery = '') {
     linkSearchBackdrop.classList.add('open');
     linkSearchBackdrop.setAttribute('aria-hidden', 'false');
     setLinkSearchUrl(initialQuery);
-    linkSearchInput.focus({ preventScroll: true });
+    if (window.matchMedia('(min-width: 761px)').matches) {
+        linkSearchInput.focus({ preventScroll: true });
+    } else {
+        linkSearchInput.blur();
+    }
     renderLinkSearchResults(initialQuery, getActiveLinkSlideIndex(profileLinkCarousel));
-    requestAnimationFrame(() => {
-        if (linkSearchIsOpen && document.activeElement !== linkSearchInput) {
-            linkSearchInput.focus({ preventScroll: true });
-        }
-        window.setTimeout(() => {
-            if (linkSearchIsOpen && document.activeElement !== linkSearchInput) {
-                linkSearchInput.focus({ preventScroll: true });
-            }
-        }, 80);
-    });
 }
 
 function closeLinkSearch(updateHistory = true) {
@@ -3263,7 +3257,11 @@ linkActionRemoveHistory?.addEventListener('click', async () => {
 
         closeLinkActionDialog(false);
         renderLinkSearchResults();
-        linkSearchInput?.focus({ preventScroll: true });
+        if (window.matchMedia('(min-width: 761px)').matches) {
+            linkSearchInput?.focus({ preventScroll: true });
+        } else {
+            linkSearchInput?.blur();
+        }
     } catch (error) {
         console.error(error);
         toastt('Failed to remove link from search history');

@@ -110,7 +110,7 @@
     }
     </script>
     <link rel="preload" as="image" href="assets/space.webp" type="image/webp" fetchpriority="high">
-    <link rel="stylesheet" href="main.css?v=1.3.113">
+    <link rel="stylesheet" href="main.css?v=1.3.119">
 
 
 </head>
@@ -716,7 +716,7 @@
                 <i class="sidebar-icon sidebar-icon-terms fa-solid fa-file-contract" aria-hidden="true"></i>
                 <span data-i18n="termsOfService">Terms of Service</span>
             </button>
-            <button class="sidebar-link-btn" type="button" data-policy-type="version">
+            <button class="sidebar-link-btn sidebar-version-link" type="button" data-policy-type="version">
                 <i class="sidebar-icon fa-solid fa-circle-info" aria-hidden="true"></i>
                 <span data-i18n="version">Version</span>
             </button>
@@ -972,6 +972,20 @@
             container.replaceChildren(content);
         }
 
+        async function loadApplicationVersion() {
+            const response = await fetch('./sw.js', { cache: 'no-store' });
+            if (!response.ok) {
+                throw new Error(`Failed to load version: ${response.status}`);
+            }
+
+            const serviceWorkerSource = await response.text();
+            const cacheName = serviceWorkerSource.match(/\bconst\s+CACHE_NAME\s*=\s*(["'])(.*?)\1/);
+            if (!cacheName) {
+                throw new Error('CACHE_NAME was not found in sw.js');
+            }
+            return cacheName[2];
+        }
+
         async function openPolicyModal(policyType) {
             const policyModalTitle = document.getElementById('policyModalTitle');
             const body = document.getElementById('policyBody');
@@ -1017,19 +1031,13 @@
             let loadError;
 
             try {
-                const response = await fetch(selectedPolicy.path, { cache: 'no-store' });
-                if (!response.ok) {
-                    throw new Error(`error`);
-                }
-
                 if (policyType === 'version') {
-                    const serviceWorkerSource = await response.text();
-                    const cacheName = serviceWorkerSource.match(/\bconst\s+CACHE_NAME\s*=\s*(["'])(.*?)\1/);
-                    if (!cacheName) {
-                        throw new Error('CACHE_NAME was not found in sw.js');
-                    }
-                    version = cacheName[2];
+                    version = await loadApplicationVersion();
                 } else {
+                    const response = await fetch(selectedPolicy.path, { cache: 'no-store' });
+                    if (!response.ok) {
+                        throw new Error(`Failed to load policy: ${response.status}`);
+                    }
                     policy = await response.json();
                 }
             } catch (error) {
@@ -1101,7 +1109,7 @@
 
     <script src="language.js?v=1.3.57"></script>
     <script src="encrypted-storage.js"></script>
-    <script src="main.js?v=1.3.71"></script>
+    <script src="main.js?v=1.3.74"></script>
     <script src="number-of-senders.js"></script>
 
 </body>
