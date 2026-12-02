@@ -126,7 +126,7 @@
     .top-navbar-brand-group {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
+        gap: 6px;
     }
 
     .sidebar-toggle-btn {
@@ -348,6 +348,24 @@
         letter-spacing: 0.02em;
         color: inherit;
         font-family: "Trebuchet MS", "Arial Rounded MT Bold", sans-serif;
+    }
+
+    .top-navbar-brand .brand-logo {
+        display: block;
+        height: 40px;
+        width: auto;
+    }
+
+    .top-navbar-brand .brand-logo--light {
+        display: none;
+    }
+
+    body.bright .top-navbar-brand .brand-logo--dark {
+        display: none;
+    }
+
+    body.bright .top-navbar-brand .brand-logo--light {
+        display: block;
     }
 
     .top-navbar-brand:focus-visible {
