@@ -1,4 +1,4 @@
-const CACHE_NAME = "wahyuna-v1.3.120";
+const CACHE_NAME = "wahyuna-v1.3.122";
 const CACHE_FILES = [ 
     "./", 
     "./index.html",
@@ -10,7 +10,7 @@ const CACHE_FILES = [
     "./assets/wahyuna-i.png",
     "./assets/wahyuna.webp",
     "./assets/wahyuna-l.webp",
-    "./main.js?v=1.3.81",
+    "./main.js?v=1.3.82",
     "./number-of-senders.js",
     "./main.css?v=1.3.133",
     "./assets/wahyuna.jpeg",

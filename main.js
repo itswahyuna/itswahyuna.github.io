@@ -3320,6 +3320,7 @@ loadLinkCards();
 
 const pullRefreshIndicator = document.getElementById('pullRefreshIndicator');
 const pullRefreshContent = document.getElementById('pullRefreshContent');
+const pullRefreshMedia = window.matchMedia('(max-width: 759px)');
 const pullRefreshThreshold = 68;
 const pullRefreshMaxDistance = 92;
 let pullRefreshStartY = null;
@@ -3407,6 +3408,7 @@ function isScrollTargetAtEdge(target, edge) {
 function handleEdgeOverscrollStart(event) {
     if (
         document.documentElement.classList.contains('smartwatch-mode') ||
+        !pullRefreshMedia.matches ||
         event.touches.length !== 1 ||
         pullRefreshInProgress ||
         isEdgeOverscrollExcludedTarget(event.target)
@@ -3551,6 +3553,11 @@ function handlePullRefreshStart(event) {
 }
 
 function handlePullRefreshMove(event) {
+    if (!pullRefreshMedia.matches) {
+        if (pullRefreshStartY !== null) handlePullRefreshCancel();
+        return;
+    }
+
     if (
         document.documentElement.classList.contains('smartwatch-mode') ||
         pullRefreshStartY === null ||
@@ -3622,6 +3629,10 @@ async function refreshPageContent(visibleDistance) {
 
 function handlePullRefreshEnd() {
     if (pullRefreshStartY === null) return;
+    if (!pullRefreshMedia.matches) {
+        handlePullRefreshCancel();
+        return;
+    }
 
     const shouldRefresh = pullRefreshDistance >= pullRefreshThreshold;
     const visibleDistance = pullRefreshDistance;
@@ -3679,6 +3690,9 @@ document.addEventListener('touchstart', handlePullRefreshStart, { passive: true,
 document.addEventListener('touchmove', handlePullRefreshMove, { passive: false, capture: true });
 document.addEventListener('touchend', handlePullRefreshEnd, { passive: true, capture: true });
 document.addEventListener('touchcancel', handlePullRefreshCancel, { passive: true, capture: true });
+pullRefreshMedia.addEventListener('change', event => {
+    if (!event.matches && pullRefreshStartY !== null) handlePullRefreshCancel();
+});
 document.addEventListener('touchstart', handleEdgeOverscrollStart, { passive: true });
 document.addEventListener('touchmove', handleEdgeOverscrollMove, { passive: false });
 document.addEventListener('touchend', resetEdgeOverscroll, { passive: true });
