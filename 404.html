@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
@@ -9,9 +9,61 @@
     <title>404 | Wahyuna</title>
     <link rel="icon" href="/assets/favicon.ico">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/encrypted-storage.js"></script>
+    <script>
+        (async () => {
+            try {
+                await window.encryptedStorage.ready;
+                const savedMode = await window.encryptedStorage.getItem("mode") ??
+                    await window.encryptedStorage.getItem("modea") ??
+                    await window.encryptedStorage.getItem("wahyuna-theme");
+                const mode = ["bright", "soft-dark"].includes(savedMode) ? savedMode : "dark";
+                const themeColors = {
+                    dark: "#010203",
+                    bright: "#ffffff",
+                    "soft-dark": "#25272d"
+                };
+
+                document.documentElement.dataset.theme = mode;
+                document.querySelector('meta[name="theme-color"]').content = themeColors[mode];
+            } catch (error) {
+                console.error("Could not load appearance preference.", error);
+            }
+        })();
+    </script>
     <style>
         * {
             box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            background: #010203;
+            color-scheme: dark;
+            --page-color: #a6adbb;
+            --heading-color: #f5f7fb;
+            --icon-color: #a6adbb;
+            --contact-color: #d9e3f2;
+            --contact-border: rgba(217, 227, 242, .55);
+        }
+
+        html[data-theme="bright"] {
+            background: #fff;
+            color-scheme: light;
+            --page-color: #555;
+            --heading-color: #111;
+            --icon-color: #747d8d;
+            --contact-color: #334155;
+            --contact-border: rgba(51, 65, 85, .5);
+        }
+
+        html[data-theme="soft-dark"] {
+            background: #25272d;
+            --page-color: #e8e9ed;
+            --heading-color: #f5f7fb;
+            --icon-color: #a6adbb;
+            --contact-color: #d9e3f2;
+            --contact-border: rgba(217, 227, 242, .55);
         }
 
         body {
@@ -19,9 +71,10 @@
             min-height: 100svh;
             margin: 0;
             padding: 24px;
-            background: #010203;
-            color: #a6adbb;
+            background: inherit;
+            color: var(--page-color);
             font-family: Poppins, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            transition: background-color .2s ease, color .2s ease;
         }
 
         main {
@@ -34,6 +87,18 @@
             width: auto;
             height: clamp(72px, 9vw, 104px);
             margin-bottom: 30px;
+        }
+
+        .logo-light {
+            display: none;
+        }
+
+        html[data-theme="bright"] .logo-dark {
+            display: none;
+        }
+
+        html[data-theme="bright"] .logo-light {
+            display: block;
         }
 
         .error-layout {
@@ -52,13 +117,13 @@
 
         .error-heading {
             margin: 0 0 14px;
-            color: #f5f7fb;
+            color: var(--heading-color);
             font-size: clamp(1.2rem, 4vw, 1.55rem);
             font-weight: 650;
         }
 
         .error-icon {
-            color: #a6adbb;
+            color: var(--icon-color);
             font-size: clamp(5rem, 11vw, 9rem);
             line-height: 1;
         }
@@ -75,16 +140,16 @@
         }
 
         .contact a {
-            color: #d9e3f2;
+            color: var(--contact-color);
             font-weight: 600;
             text-decoration: none;
             text-underline-offset: 4px;
-            border-bottom: 1px solid rgba(217, 227, 242, .55);
+            border-bottom: 1px solid var(--contact-border);
         }
 
         .contact a:hover,
         .contact a:focus-visible {
-            color: #fff;
+            color: var(--heading-color);
             border-bottom-color: currentColor;
         }
 
@@ -114,7 +179,8 @@
 
 <body>
     <main>
-        <img class="logo" src="/assets/wahyuna.webp" alt="Wahyuna">
+        <img class="logo logo-dark" src="/assets/wahyuna.webp" alt="Wahyuna">
+        <img class="logo logo-light" src="/assets/wahyuna-l.webp" alt="" aria-hidden="true">
         <div class="error-layout">
             <section>
                 <h1 class="error-heading">ERROR 404</h1>
