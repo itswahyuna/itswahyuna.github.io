@@ -7681,11 +7681,11 @@ body:not(.bright) .profile-landing-actions .landing-action-secondary:hover {
     }
 
     .tap-feedback {
-        animation: iosTapFeedback 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation: iosTapFeedback 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     .sidebar-toggle-btn.tap-feedback > i {
-        animation: iosMenuIconTapFeedback 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation: iosMenuIconTapFeedback 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     @media (prefers-reduced-motion: reduce) {

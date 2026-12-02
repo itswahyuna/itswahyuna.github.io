@@ -5,7 +5,7 @@ const detectedInterfaceLanguage = supportedInterfaceLanguages.includes(detectedL
     : 'en';
 
 const pendingTapActivations = new WeakSet();
-const tapFeedbackDelay = 240;
+const tapFeedbackDelay = 130;
 
 document.addEventListener('click', event => {
     if (!event.isTrusted || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -113,7 +113,7 @@ const profileCollapseToggle = document.getElementById('profileCollapseToggle');
 const profileExpandButton = document.getElementById('profileExpandButton');
 const profileLanding = document.getElementById('profileLanding');
 const profileBiodata = document.getElementById('profileBiodata');
-const profileIntro = document.getElementById('profileIntro');
+const profileConnect = document.querySelector('.connect');
 const landingAnonymousMessageButton = document.getElementById('landingAnonymousMessageButton');
 const landingAnonymousMessageLabel = landingAnonymousMessageButton?.querySelector('span');
 const copyLinkConfirmBackdrop = document.getElementById('copyLinkConfirmBackdrop');
@@ -131,7 +131,7 @@ let profileBio = 'I want to explore the universe.';
 let copyLinkConfirmTrigger = null;
 let emailContactConfirmTrigger = null;
 let pendingEmailContactHref = '';
-let profileIntroAnimation = null;
+let profileConnectAnimation = null;
 
 function openCopyLinkConfirmDialog(trigger) {
     if (!copyLinkConfirmBackdrop) return;
@@ -214,12 +214,9 @@ function setProfileCollapsed(isCollapsed) {
 
     if (pullRefreshContent.classList.contains('profile-collapsed') === isCollapsed) return;
 
-    const startHeight = profileIntro?.getBoundingClientRect().height;
-    profileIntroAnimation?.cancel();
-    profileIntroAnimation = null;
-    if (profileIntro && startHeight !== undefined) {
-        profileIntro.style.height = `${startHeight}px`;
-    }
+    const startTop = profileConnect?.getBoundingClientRect().top;
+    profileConnectAnimation?.cancel();
+    profileConnectAnimation = null;
 
     pullRefreshContent.classList.toggle('profile-collapsed', isCollapsed);
     profileLanding?.setAttribute('aria-hidden', String(!isCollapsed));
@@ -227,31 +224,32 @@ function setProfileCollapsed(isCollapsed) {
     profileCollapseToggle?.setAttribute('aria-expanded', String(!isCollapsed));
     profileExpandButton?.setAttribute('aria-expanded', String(!isCollapsed));
 
-    if (profileIntro && startHeight !== undefined) {
-        profileIntro.style.height = 'auto';
-        const endHeight = profileIntro.getBoundingClientRect().height;
-        profileIntro.style.height = `${startHeight}px`;
-
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (prefersReducedMotion || Math.abs(endHeight - startHeight) < 1) {
-            profileIntro.style.removeProperty('height');
-        } else {
-            const animation = profileIntro.animate(
-                [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
-                {
-                    duration: 520,
-                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                    fill: 'forwards'
-                }
-            );
-            profileIntroAnimation = animation;
-            animation.onfinish = () => {
-                if (profileIntroAnimation !== animation) return;
-                profileIntro.style.removeProperty('height');
-                animation.cancel();
-                profileIntroAnimation = null;
-            };
-        }
+    const endTop = profileConnect?.getBoundingClientRect().top;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (
+        profileConnect &&
+        startTop !== undefined &&
+        endTop !== undefined &&
+        !prefersReducedMotion &&
+        Math.abs(startTop - endTop) >= 1
+    ) {
+        const animation = profileConnect.animate(
+            [
+                { transform: `translateY(${startTop - endTop}px)` },
+                { transform: 'translateY(0)' }
+            ],
+            {
+                duration: 520,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                fill: 'both'
+            }
+        );
+        profileConnectAnimation = animation;
+        animation.onfinish = () => {
+            if (profileConnectAnimation !== animation) return;
+            animation.cancel();
+            profileConnectAnimation = null;
+        };
     }
 
     (isCollapsed ? profileExpandButton : profileCollapseToggle)?.focus({ preventScroll: true });
