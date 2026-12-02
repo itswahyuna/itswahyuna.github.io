@@ -1,4 +1,4 @@
-const CACHE_NAME = "wahyuna-v1.3.91";
+const CACHE_NAME = "wahyuna-v1.3.92";
 console.log("versi cache=" + CACHE_NAME);
 const CACHE_FILES = [ 
     "./", 
@@ -9,6 +9,8 @@ const CACHE_FILES = [
     "./assets/wahyuna-192.png",
     "./assets/wahyuna-512.png",
     "./assets/wahyuna-i.png",
+    "./assets/wahyuna.webp",
+    "./assets/wahyuna-l.webp",
     "./main.js?v=1.3.74",
     "./number-of-senders.js",
     "./main.css?v=1.3.119",
