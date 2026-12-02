@@ -1680,6 +1680,9 @@
 
     .search-toggle-btn {
         transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-user-drag: none;
     }
 
     .link-search-backdrop {
@@ -5947,6 +5950,16 @@ body.bright .anonymous-messages {
     cursor: pointer;
     pointer-events: auto;
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sent-history-compose:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.sent-history-compose:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
 }
 
 .sent-history-compose:hover {
@@ -7703,6 +7716,22 @@ body:not(.bright) .profile-landing-actions .landing-action-secondary:hover {
 
 .tap-feedback {
     animation: iosTapFeedback 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 760px) {
+    .search-toggle-btn.tap-feedback {
+        animation: none;
+    }
+
+    #searchToggle:active {
+        transform: translate(-50%, -50%);
+        box-shadow: none;
+        background: var(--ios-surface);
+    }
+
+    body.bright #searchToggle:active {
+        background: rgba(15, 23, 42, 0.055);
+    }
 }
 
 .sidebar-toggle-btn.tap-feedback > i {

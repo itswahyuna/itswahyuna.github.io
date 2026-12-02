@@ -146,10 +146,7 @@ async function login() {
             !result.success
         ) {
 
-            throw new Error(
-                result.error ||
-                "Invalid password"
-            );
+            throw new Error("E501");
 
         }
 
@@ -261,7 +258,7 @@ async function getArchivedMessages() {
             typeof record.item !== "object"
         )
     ) {
-        throw new Error("Saved message archive has an invalid format");
+        throw new Error("E502");
     }
 
     return archive;

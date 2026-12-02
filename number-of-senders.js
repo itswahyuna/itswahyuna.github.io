@@ -16,19 +16,22 @@ function getStatsLabel(key) {
         visitorCountPlural: "visitors",
         anonymousMessageCountSingular: "anonymous message",
         anonymousMessageCountPlural: "anonymous messages",
-        anonymousMessageToWahyunaSingular: "anonymous message to Wahyuna",
-        anonymousMessageToWahyunaPlural: "anonymous messages to Wahyuna"
+        countThousandSuffix: "K",
+        countMillionSuffix: "M",
     };
     return englishLabels[key] ?? key;
 }
 
 function formatCount(number) {
+    const thousandSuffix = getStatsLabel("countThousandSuffix");
+    const millionSuffix = getStatsLabel("countMillionSuffix");
+
     if (number >= 1000000) {
-        return `${(number / 1000000).toFixed(1)}M`;
+        return `${(number / 1000000).toFixed(1)}${millionSuffix}`;
     } else if (number >= 10000) {
-        return `${Math.round(number / 1000)}K`;
+        return `${Math.round(number / 1000)}${thousandSuffix}`;
     } else if (number >= 1000) {
-        return `${(number / 1000).toFixed(1)}K`;
+        return `${(number / 1000).toFixed(1)}${thousandSuffix}`;
     }
 
     return number.toString();
@@ -46,7 +49,7 @@ function renderLandingStats(stats) {
         return label.replace("{count}", formatCount(count));
     };
     const messages = [
-        getMessage("landingVisitStat", stats.visitors, "This website has been visited {count} times"),
+        getMessage("landingVisitStat", stats.visitors, "Wahyuna has been visited {count} times"),
         getMessage("landingMessageStat", stats.totalMessages, "Wahyuna has received {count} anonymous messages")
     ];
 
@@ -113,7 +116,7 @@ async function getCachedStats() {
         !Number.isFinite(stats.totalMessages) ||
         stats.totalMessages < 0
     ) {
-        throw new Error("invalid");
+        throw new Error("E401");
     }
 
     return stats;
@@ -185,19 +188,6 @@ async function nos(forceRefresh = false) {
 
             await encryptedStorage.setItem(statsStorageKey, JSON.stringify(stats));
 
-            if (
-                !forceRefresh &&
-                !document.body.classList.contains("search-landing-page")
-            ) {
-                setTimeout(() => {
-                    const messageLabel = getStatsLabel(
-                        stats.totalMessages === 1
-                            ? "anonymousMessageToWahyunaSingular"
-                            : "anonymousMessageToWahyunaPlural"
-                    );
-                    sender(`${formatCount(stats.totalMessages)} ${messageLabel}`);
-                }, 1500);
-            }
             return;
         }
 

@@ -539,7 +539,7 @@ async function loadProfile() {
     try {
         const response = await fetch('data/profile.json');
         if (!response.ok) {
-            throw new Error(`Failed to load profile (HTTP ${response.status})`);
+            throw new Error('E301');
         }
 
         const profile = await response.json();
@@ -550,7 +550,7 @@ async function loadProfile() {
             typeof profile.bio !== 'string' ||
             !profile.bio.trim()
         ) {
-            throw new Error('Profile data must include a name and bio.');
+            throw new Error('E302');
         }
 
         profileName = profile.name.trim();
@@ -819,7 +819,7 @@ async function deleteHistoryMessage() {
             historyDeleteTargetIndex < 0 ||
             historyDeleteTargetIndex >= messages.length
         ) {
-            throw new Error('The selected message is no longer available.');
+            throw new Error('E303');
         }
 
         messages.splice(historyDeleteTargetIndex, 1);
@@ -1512,7 +1512,7 @@ floatingCommentForm.addEventListener('submit', async (event) => {
 
 
         if (!response.ok || !result.success) {
-            throw new Error(result.error || 'error');
+            throw new Error('E304');
         }
 
         toastt('The message has been sent.');
@@ -1999,7 +1999,7 @@ function closeModeDialog(restoreFocus = true) {
 
 async function selectMode(mode) {
     if (!['bright', 'dark', 'soft-dark'].includes(mode)) {
-        throw new Error(`Unsupported appearance mode: ${mode}`);
+        throw new Error('E305');
     }
 
     if (mode === getCurrentMode()) {
@@ -2037,7 +2037,7 @@ async function selectMode(mode) {
 
 function selectInterfaceLanguage(language) {
     if (!supportedInterfaceLanguages.includes(language)) {
-        throw new Error(`Unsupported interface language: ${language}`);
+        throw new Error('E306');
     }
 
     currentInterfaceLanguage = language;
@@ -2173,7 +2173,7 @@ function createLinkCard(link, index, categoryLabelKey) {
 
 function validateLinkData(links) {
     if (!Array.isArray(links) || links.length === 0) {
-        throw new Error('Link data must be a non empty array');
+        throw new Error('E307');
     }
 
     return links.map(link => {
@@ -2184,21 +2184,21 @@ function validateLinkData(links) {
             typeof link.url !== 'string' ||
             typeof link.image !== 'string'
         ) {
-            throw new Error('Link data contains an invalid entry');
+            throw new Error('E308');
         }
 
         const url = new URL(link.url, window.location.href);
         if (!['http:', 'https:', 'mailto:'].includes(url.protocol)) {
-            throw new Error(`Unsupported link protocol for ${link.name}.`);
+            throw new Error('E309');
         }
 
         const imageUrl = new URL(link.image, window.location.href);
         if (!['http:', 'https:'].includes(imageUrl.protocol)) {
-            throw new Error(`error`);
+            throw new Error('E310');
         }
 
         if (link.target !== undefined && link.target !== '_blank' && link.target !== '_self') {
-            throw new Error(`error`);
+            throw new Error('E311');
         }
 
         return {
@@ -2750,10 +2750,10 @@ async function loadLinkCards({ refresh = false } = {}) {
             fetch('./data/from_me.json', { cache: 'no-store' })
         ]);
         if (!socialResponse.ok) {
-            throw new Error(`Failed to load social media links (HTTP ${socialResponse.status})`);
+            throw new Error('E312');
         }
         if (!fromMeResponse.ok) {
-            throw new Error(`Failed to load projects by Wahyuna (HTTP ${fromMeResponse.status})`);
+            throw new Error('E313');
         }
 
         [refreshedLinks, refreshedFromMeLinks] = await Promise.all([
@@ -3025,7 +3025,7 @@ async function getOpenedLinkHistory() {
 
     const parsedHistory = JSON.parse(storedHistory);
     if (!Array.isArray(parsedHistory) || !parsedHistory.every(url => typeof url === 'string')) {
-        throw new Error('Stored link history is invalid');
+        throw new Error('E314');
     }
     return parsedHistory;
 }
@@ -3227,6 +3227,7 @@ function closeLinkSearch(updateHistory = true) {
     }
 }
 
+searchToggle?.addEventListener('dragstart', event => event.preventDefault());
 searchToggle?.addEventListener('click', () => openLinkSearch());
 linkSearchClose?.addEventListener('click', closeLinkSearch);
 linkSearchBackdrop?.addEventListener('click', event => {

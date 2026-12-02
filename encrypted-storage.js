@@ -73,11 +73,11 @@
         try {
             payload = JSON.parse(value.slice(encryptedValuePrefix.length));
         } catch (error) {
-            throw new Error('error 6', { cause: error });
+            throw new Error('E201', { cause: error });
         }
 
         if (typeof payload?.iv !== 'string' || typeof payload?.ciphertext !== 'string') {
-            throw new Error('error 7');
+            throw new Error('E202');
         }
 
         try {
@@ -88,7 +88,7 @@
             );
             return textDecoder.decode(plaintext);
         } catch (error) {
-            throw new Error('error 8', { cause: error });
+            throw new Error('E203', { cause: error });
         }
     }
 
@@ -136,7 +136,7 @@
 
     const initialization = (async () => {
         if (!globalThis.crypto?.subtle || !globalThis.indexedDB) {
-            throw new Error('error 9');
+            throw new Error('E204');
         }
 
         const database = await openDatabase();
@@ -161,7 +161,7 @@
             const value = localStorage.getItem(storageKey);
             if (value === null) return null;
             if (!isEncryptedValue(value)) {
-                throw new Error('error 11');
+                throw new Error('E205');
             }
             return decryptValue(key, value);
         },
