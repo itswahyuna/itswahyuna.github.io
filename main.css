@@ -12,6 +12,10 @@
         overscroll-behavior-y: none;
     }
 
+    html.theme-loading body {
+        visibility: hidden;
+    }
+
     *::-webkit-scrollbar {
         width: 8px;
         height: 8px;
@@ -799,6 +803,11 @@
 
     .profile-landing-actions button:active {
         transform: translateY(1px);
+    }
+
+    .profile-landing-actions #landingAnonymousMessageButton:hover,
+    .profile-landing-actions #landingAnonymousMessageButton:active {
+        transform: none;
     }
 
     .profile-landing-actions button:hover {
@@ -3983,8 +3992,7 @@
     .floating-comment-close {
         position: absolute;
         right: 14px;
-        top: 50%;
-        transform: translateY(-50%);
+        top: calc(50% - 15px);
         width: 30px;
         height: 30px;
         border: 1px solid rgba(255, 255, 255, 0.12);
@@ -4000,7 +4008,7 @@
         justify-content: center;
         align-items: center;
         padding: 0;
-        transition: transform 0.2s ease, background 0.2s ease;
+        transition: background 0.2s ease;
     }
 
     .floating-comment-close i {
@@ -4016,7 +4024,6 @@
     }
 
     .floating-comment-close:active {
-        transform: translateY(-50%) scale(0.95);
         background: rgba(255, 255, 255, 0.1);
     }
 
@@ -4204,7 +4211,7 @@
     .sent-history-header button {
         display: grid;
         position: absolute;
-        top: 50%;
+        top: calc(50% - 15px);
         right: -2px;
         width: 30px;
         height: 30px;
@@ -4217,8 +4224,7 @@
         font-size: 14px;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
-        transition: background 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
-        transform: translateY(-50%);
+        transition: background 0.18s ease, opacity 0.18s ease;
     }
 
     body.bright .sent-history-header button {
@@ -7528,9 +7534,14 @@ body:not(.bright) .sent-history-compose:hover {
     box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
 }
 
-.profile-action-row .profile-collapse-toggle:active,
-.profile-action-row .floating-trigger-button:active {
+.profile-action-row .profile-collapse-toggle:active {
     transform: translateY(1px);
+    box-shadow: none;
+}
+
+.profile-action-row .floating-trigger-button:hover,
+.profile-action-row .floating-trigger-button:active {
+    transform: none;
     box-shadow: none;
 }
 

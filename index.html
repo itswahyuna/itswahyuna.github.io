@@ -8,6 +8,16 @@
         const applex = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
             (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
         document.documentElement.classList.toggle("apple-touch-device", applex);
+        document.documentElement.classList.add("theme-loading");
+
+        try {
+            const cachedMode = localStorage.getItem("wahyuna-theme-cache");
+            if (["dark", "bright", "soft-dark"].includes(cachedMode)) {
+                window.__initialThemeMode = cachedMode;
+            }
+        } catch (error) {
+            console.error("Could not read cached appearance preference.", error);
+        }
 
         if (
             window.location.hostname === "wahyuna.my.id" ||
@@ -113,12 +123,25 @@
     <link rel="preload" as="image" href="assets/space.webp" type="image/webp" fetchpriority="high">
     <link rel="preload" as="image" href="assets/wahyuna.webp" type="image/webp" fetchpriority="high">
     <link rel="preload" as="image" href="assets/wahyuna-l.webp" type="image/webp" fetchpriority="high">
-    <link rel="stylesheet" href="main.css?v=1.3.137">
+    <link rel="stylesheet" href="main.css?v=1.3.139">
 
 
 </head>
 
 <body class="page-loading">
+    <script>
+        const initialThemeMode = window.__initialThemeMode;
+        if (initialThemeMode) {
+            if (initialThemeMode !== "dark") document.body.classList.add(initialThemeMode);
+            const themeColors = {
+                dark: "#010203",
+                bright: "#ffffff",
+                "soft-dark": "#25272d"
+            };
+            document.querySelector('meta[name="theme-color"]').content = themeColors[initialThemeMode];
+            document.documentElement.classList.remove("theme-loading");
+        }
+    </script>
     <div id="pageLoader" class="page-loader" role="status" aria-live="polite">
         <div class="loader-inner">
             <img class="splash-logo splash-logo--dark" src="assets/wahyuna.webp" alt="" aria-hidden="true"
@@ -1123,9 +1146,9 @@
 
 
 
-    <script src="language.js?v=1.3.69"></script>
+    <script src="language.js?v=1.3.70"></script>
     <script src="encrypted-storage.js"></script>
-    <script src="main.js?v=1.3.86"></script>
+    <script src="main.js?v=1.3.88"></script>
     <script src="number-of-senders.js"></script>
 
 </body>

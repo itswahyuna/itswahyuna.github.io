@@ -355,6 +355,15 @@ async function save_mode() {
     await encryptedStorage.setItem('mode', nextMode);
     await encryptedStorage.removeItem('modea');
     await encryptedStorage.removeItem('wahyuna-theme');
+    cacheModePreference(nextMode);
+}
+
+function cacheModePreference(mode) {
+    try {
+        localStorage.setItem('wahyuna-theme-cache', mode);
+    } catch (error) {
+        console.error('Could not cache appearance preference.', error);
+    }
 }
 
 async function load_mode() {
@@ -368,26 +377,19 @@ async function load_mode() {
     await encryptedStorage.removeItem('modea');
     await encryptedStorage.removeItem('wahyuna-theme');
 
+    const mode = ['dark', 'bright', 'soft-dark'].includes(savedMode) ? savedMode : 'dark';
     document.body.classList.remove('bright', 'soft-dark');
-    if (savedMode === 'dark') {
-        return;
-    }
-
-    if (savedMode === 'bright') {
-        document.body.classList.add('bright');
-        return;
-    }
-
-    if (savedMode === 'soft-dark') {
-        document.body.classList.add('soft-dark');
-        return;
-    }
-
+    if (mode !== 'dark') document.body.classList.add(mode);
+    cacheModePreference(mode);
 }
 
 async function _apply_() {
-    await load_mode();
-    change_modee();
+    try {
+        await load_mode();
+        change_modee();
+    } finally {
+        document.documentElement.classList.remove('theme-loading');
+    }
 }
 
 let lastScrollY = window.scrollY;

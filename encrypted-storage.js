@@ -3,6 +3,7 @@
     const keyStoreName = 'keys';
     const encryptionKeyName = 'local-storage';
     const encryptedValuePrefix = 'enc:v1:';
+    const plaintextStorageKeys = new Set(['wahyuna-theme-cache']);
     const textEncoder = new TextEncoder();
     const textDecoder = new TextDecoder();
     let writeQueue = Promise.resolve();
@@ -125,7 +126,7 @@
         const storageKeys = Array.from(
             { length: localStorage.length },
             (_, index) => localStorage.key(index)
-        ).filter(storageKey => storageKey !== null);
+        ).filter(storageKey => storageKey !== null && !plaintextStorageKeys.has(storageKey));
 
         for (const storageKey of storageKeys) {
             const value = localStorage.getItem(storageKey);
