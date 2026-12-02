@@ -3,6 +3,36 @@ const detectedLanguageCode = detectedDeviceLocale.toLowerCase().split('-')[0];
 const detectedInterfaceLanguage = supportedInterfaceLanguages.includes(detectedLanguageCode)
     ? detectedLanguageCode
     : 'en';
+
+const pendingTapActivations = new WeakSet();
+const tapFeedbackDelay = 240;
+
+document.addEventListener('click', event => {
+    if (!event.isTrusted || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!(event.target instanceof Element)) return;
+
+    const control = event.target.closest('button:not(:disabled), [role="button"]:not([aria-disabled="true"])');
+    if (!control || pendingTapActivations.has(control)) {
+        if (control) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+        return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    pendingTapActivations.add(control);
+    control.classList.remove('tap-feedback');
+    void control.offsetWidth;
+    control.classList.add('tap-feedback');
+    window.setTimeout(() => {
+        pendingTapActivations.delete(control);
+        control.classList.remove('tap-feedback');
+        control.click();
+    }, tapFeedbackDelay);
+}, true);
+
 function getInitialInterfaceLanguage() {
     try {
         const savedLanguage = localStorage.getItem('wahyuna-interface-language');
@@ -3198,11 +3228,6 @@ function closeLinkSearch(updateHistory = true) {
 }
 
 searchToggle?.addEventListener('click', () => openLinkSearch());
-searchToggle?.addEventListener('pointerdown', event => {
-    if (event.isPrimary && event.pointerType === 'touch') {
-        openLinkSearch();
-    }
-});
 linkSearchClose?.addEventListener('click', closeLinkSearch);
 linkSearchBackdrop?.addEventListener('click', event => {
     if (event.target === linkSearchBackdrop) closeLinkSearch();

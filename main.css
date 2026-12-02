@@ -343,6 +343,9 @@
         background: transparent;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
         font-size: 1.14rem;
         font-weight: 600;
         letter-spacing: 0.02em;
@@ -354,6 +357,11 @@
         display: block;
         height: 40px;
         width: auto;
+        pointer-events: none;
+        -webkit-touch-callout: none;
+        -webkit-user-drag: none;
+        -webkit-user-select: none;
+        user-select: none;
     }
 
     .top-navbar-brand .brand-logo--light {
@@ -3245,14 +3253,29 @@
         animation: splashArrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
 
-    .splash-title {
-        color: #f5f7fb;
-        font-size: 26px;
-        font-weight: 500;
-        letter-spacing: 0.24em;
-        line-height: 1.1;
-        text-align: center;
-        transform: translateX(-0.12em);
+    .splash-logo {
+        display: block;
+        width: auto;
+        height: 72px;
+        max-width: 340px;
+        object-fit: contain;
+        pointer-events: none;
+        -webkit-touch-callout: none;
+        -webkit-user-drag: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    .splash-logo--light {
+        display: none;
+    }
+
+    body.bright .splash-logo--dark {
+        display: none;
+    }
+
+    body.bright .splash-logo--light {
+        display: block;
     }
 
     .loader-dots {
@@ -3305,10 +3328,6 @@
 
     body.bright .page-loader {
         background: #f5f7fb;
-    }
-
-    body.bright .splash-title {
-        color: #172033;
     }
 
     body.bright .loader-dots {
@@ -3587,8 +3606,9 @@
     }
 
     @media (max-width: 600px) {
-        .splash-title {
-            font-size: 24px;
+        .splash-logo {
+            height: 64px;
+            max-width: 280px;
         }
     }
 
@@ -7622,6 +7642,57 @@ body:not(.bright) .profile-landing-actions .landing-action-secondary:hover {
 
     body:not(.scrolled):not(.soft-dark):has(#pullRefreshContent.profile-collapsed) .top-navbar {
         border-bottom-color: transparent;
+    }
+
+    @keyframes iosTapFeedback {
+        0% {
+            transform: scale(1);
+        }
+
+        38% {
+            transform: scale(0.9);
+        }
+
+        72% {
+            transform: scale(1.04);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    @keyframes iosMenuIconTapFeedback {
+        0% {
+            transform: scale(1);
+        }
+
+        38% {
+            transform: scale(0.82);
+        }
+
+        72% {
+            transform: scale(1.06);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .tap-feedback {
+        animation: iosTapFeedback 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .sidebar-toggle-btn.tap-feedback > i {
+        animation: iosMenuIconTapFeedback 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tap-feedback,
+        .sidebar-toggle-btn.tap-feedback > i {
+            animation: none;
+        }
     }
 
     #pullRefreshContent.profile-collapsed .profile-landing {
