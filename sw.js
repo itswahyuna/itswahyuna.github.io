@@ -1,11 +1,11 @@
-const CACHE_NAME = "wahyuna-v1.3.88";
+const CACHE_NAME = "wahyuna-v1.3.91";
 console.log("versi cache=" + CACHE_NAME);
 const CACHE_FILES = [ 
     "./", 
     "./index.html",
     "./manifest.json",
     "./encrypted-storage.js",
-    "./language.js?v=1.3.57",
+    "./language.js?v=1.3.59",
     "./assets/wahyuna-192.png",
     "./assets/wahyuna-512.png",
     "./assets/wahyuna-i.png",
