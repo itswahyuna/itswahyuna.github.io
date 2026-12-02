@@ -4,33 +4,35 @@ const detectedInterfaceLanguage = supportedInterfaceLanguages.includes(detectedL
     ? detectedLanguageCode
     : 'en';
 
-const pendingTapActivations = new WeakSet();
-const tapFeedbackDelay = 130;
+const tapFeedbackTimers = new WeakMap();
+const tapFeedbackDuration = 150;
 
-document.addEventListener('click', event => {
-    if (!event.isTrusted || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!(event.target instanceof Element)) return;
+function showTapFeedback(target) {
+    if (
+        !(target instanceof Element) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return;
 
-    const control = event.target.closest('button:not(:disabled), [role="button"]:not([aria-disabled="true"])');
-    if (!control || pendingTapActivations.has(control)) {
-        if (control) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-        }
-        return;
-    }
+    const control = target.closest('button:not(:disabled), [role="button"]:not([aria-disabled="true"])');
+    if (!control) return;
 
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    pendingTapActivations.add(control);
+    const previousTimer = tapFeedbackTimers.get(control);
+    if (previousTimer) clearTimeout(previousTimer);
     control.classList.remove('tap-feedback');
     void control.offsetWidth;
     control.classList.add('tap-feedback');
-    window.setTimeout(() => {
-        pendingTapActivations.delete(control);
+    tapFeedbackTimers.set(control, window.setTimeout(() => {
         control.classList.remove('tap-feedback');
-        control.click();
-    }, tapFeedbackDelay);
+        tapFeedbackTimers.delete(control);
+    }, tapFeedbackDuration));
+}
+
+document.addEventListener('pointerdown', event => {
+    if (event.isPrimary && event.button === 0) showTapFeedback(event.target);
+}, true);
+
+document.addEventListener('click', event => {
+    if (event.isTrusted && event.detail === 0) showTapFeedback(event.target);
 }, true);
 
 function getInitialInterfaceLanguage() {

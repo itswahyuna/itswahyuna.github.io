@@ -7644,57 +7644,6 @@ body:not(.bright) .profile-landing-actions .landing-action-secondary:hover {
         border-bottom-color: transparent;
     }
 
-    @keyframes iosTapFeedback {
-        0% {
-            transform: scale(1);
-        }
-
-        38% {
-            transform: scale(0.9);
-        }
-
-        72% {
-            transform: scale(1.04);
-        }
-
-        100% {
-            transform: scale(1);
-        }
-    }
-
-    @keyframes iosMenuIconTapFeedback {
-        0% {
-            transform: scale(1);
-        }
-
-        38% {
-            transform: scale(0.82);
-        }
-
-        72% {
-            transform: scale(1.06);
-        }
-
-        100% {
-            transform: scale(1);
-        }
-    }
-
-    .tap-feedback {
-        animation: iosTapFeedback 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    .sidebar-toggle-btn.tap-feedback > i {
-        animation: iosMenuIconTapFeedback 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .tap-feedback,
-        .sidebar-toggle-btn.tap-feedback > i {
-            animation: none;
-        }
-    }
-
     #pullRefreshContent.profile-collapsed .profile-landing {
         margin-bottom: 0;
     }
@@ -7713,6 +7662,57 @@ body:not(.bright) .profile-landing-actions .landing-action-secondary:hover {
 
     body:has(#profileLinkCarousel .link-slide-nav.is-stuck) .top-navbar {
         border-bottom-color: transparent;
+    }
+}
+
+@keyframes iosTapFeedback {
+    0% {
+        transform: scale(1);
+    }
+
+    38% {
+        transform: scale(0.9);
+    }
+
+    72% {
+        transform: scale(1.04);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes iosMenuIconTapFeedback {
+    0% {
+        transform: scale(1);
+    }
+
+    38% {
+        transform: scale(0.82);
+    }
+
+    72% {
+        transform: scale(1.06);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.tap-feedback {
+    animation: iosTapFeedback 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sidebar-toggle-btn.tap-feedback > i {
+    animation: iosMenuIconTapFeedback 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tap-feedback,
+    .sidebar-toggle-btn.tap-feedback > i {
+        animation: none;
     }
 }
 
