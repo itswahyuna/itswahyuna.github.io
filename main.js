@@ -41,6 +41,7 @@ function applyInterfaceLanguage() {
     const languageNameKeys = {
         en: 'english',
         id: 'indonesian',
+        ms: 'malay',
         su: 'sundanese',
         jv: 'javanese',
         zh: 'chinese'
@@ -299,7 +300,7 @@ function change_modee() {
     if (!modeColorMeta) return;
 
     const nextModeLabel = isBright ? 'darkMode' : 'lightMode';
-    const nextModeIcon = isBright ? 'fa-moon' : isSoftDark ? 'fa-circle-half-stroke' : 'fa-sun';
+    const nextModeIcon = isBright ? 'fa-moon' : 'fa-sun';
     const modeColorValue = isBright ? '#ffffff' : isSoftDark ? '#25272d' : '#010203';
     [mode_button, sidebarModeButton].forEach(button => {
         if (!button) return;

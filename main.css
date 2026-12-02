@@ -796,9 +796,16 @@
     }
 
     body.soft-dark .profile-landing::before {
-        background-image: none;
-        opacity: 0;
+        background-image: url("assets/spaced.webp");
+        background-size: auto 65%;
+        transform: none;
         animation: none;
+    }
+
+    @media (min-width: 761px) {
+        body.soft-dark .profile-landing::before {
+            background-size: auto 55%;
+        }
     }
 
     body.bright .profile-landing::before {
@@ -847,8 +854,14 @@
     }
 
     body.soft-dark .profile-landing {
-        background: transparent;
+        background: #25272d;
         color: #e8e9ed;
+    }
+
+    body.soft-dark .profile-landing h2,
+    body.soft-dark .profile-landing-description,
+    body.soft-dark .profile-landing-stat {
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
     body.soft-dark .profile-landing::after {
@@ -856,7 +869,7 @@
     }
 
     body.soft-dark .profile-landing-description {
-        color: #c1c5ce;
+        color: #f1f3f6;
     }
 
     body.soft-dark .profile-landing-stat {
@@ -3494,13 +3507,24 @@
         }
 
         body:not(.bright) .page-loader {
-            background: #010203;
+            background: #25272d;
         }
 
         body:not(.bright) .mobile-page-skeleton {
             --mobile-skeleton-base: rgba(142, 142, 147, 0.16);
             --mobile-skeleton-highlight: rgba(142, 142, 147, 0.28);
             color: #f2f2f7;
+        }
+
+        body.soft-dark .page-loader {
+            background: #25272d;
+        }
+
+        body.soft-dark .mobile-page-skeleton {
+            --mobile-skeleton-base: rgba(232, 233, 237, 0.14);
+            --mobile-skeleton-highlight: rgba(232, 233, 237, 0.26);
+            background: #25272d;
+            color: #e8e9ed;
         }
 
         body:not(.bright) .mobile-skeleton-navbar {
@@ -3521,8 +3545,13 @@
         }
 
         body:not(.bright) .mobile-skeleton-link {
-            border-color: #38383a;
-            background: #1c1c1e;
+            border-color: #44474f;
+            background: #25272d;
+        }
+
+        body.soft-dark .mobile-skeleton-link {
+            border-color: #44474f;
+            background: #25272d;
         }
     }
 
@@ -7108,8 +7137,14 @@ body.soft-dark .top-navbar,
 body.scrolled.soft-dark .top-navbar,
 body.soft-dark .pull-refresh-content.pulling::before,
 body.soft-dark .pull-refresh-indicator {
+    --ios-background: #25272d;
     background: #25272d;
     color: #e8e9ed;
+}
+
+html:has(body.soft-dark) {
+    background: #25272d;
+    scrollbar-color: #48484f #25272d;
 }
 
 body.soft-dark #profileLinkCarousel .link-slide-nav,
@@ -7122,6 +7157,13 @@ body.soft-dark .link-search-results .link-card {
     border-color: #44474f;
     background: #303239;
     color: #e8e9ed;
+}
+
+body.soft-dark #profileLinkCarousel .link-card-skeleton {
+    --link-skeleton-base: rgba(232, 233, 237, 0.14);
+    --link-skeleton-highlight: rgba(232, 233, 237, 0.26);
+    border-color: #44474f;
+    background: #25272d;
 }
 
 body.soft-dark #profileLinkCarousel .link-card:hover,
@@ -7335,6 +7377,15 @@ body.soft-dark .link-search-results .link-card {
 @media (max-width: 759px) {
     body.soft-dark:not(.scrolled) .top-navbar {
         border-bottom-color: transparent;
+    }
+}
+
+@media (max-width: 760px) {
+    body.soft-dark:not(.scrolled) .top-navbar,
+    body.soft-dark:not(.scrolled) .top-navbar-inner {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
     }
 }
 
