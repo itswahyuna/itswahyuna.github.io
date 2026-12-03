@@ -1175,7 +1175,7 @@
     }
 
     body.bright .link-slide-nav::after {
-        background: rgba(60, 64, 67, 0.12);
+        background: rgba(60, 64, 67, 0.2);
     }
 
     body.bright #profileLinkCarousel .link-slide-nav {
@@ -6282,7 +6282,7 @@ body:not(.bright) #profileLinkCarousel .link-slide-nav {
 }
 
 body:not(.bright) .link-slide-nav::after {
-    background: rgba(43, 45, 53, 0.55);
+    background: rgba(142, 142, 147, 0.28);
 }
 
 body:not(.bright) .link-slide-tab {
