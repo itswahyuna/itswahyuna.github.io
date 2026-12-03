@@ -2424,10 +2424,8 @@ function setupLinkSlideCarousel(carousel, initialSlideIndex = 0) {
             stickyUpdateFrame = 0;
             const stickyTop = Number.parseFloat(getComputedStyle(navigation).top) || 0;
             const navigationRect = navigation.getBoundingClientRect();
-            const carouselRect = carousel.getBoundingClientRect();
             const hasReachedStickyPosition = navigationRect.top <= stickyTop + 1;
-            const carouselHasRoomBelow = carouselRect.bottom > stickyTop + navigationRect.height;
-            const shouldStick = hasReachedStickyPosition && carouselHasRoomBelow;
+            const shouldStick = hasReachedStickyPosition;
             if (navigation.classList.contains('is-stuck') === shouldStick) return;
 
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
