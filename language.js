@@ -37,7 +37,7 @@ const interfaceTranslations = {
         landingDescription: "See wahyuna's social media links and projects, or send an anonymous message.",
         landingVisitStat: 'Wahyuna has been visited {count} times',
         landingMessageStat: 'Wahyuna has received {count} anonymous messages',
-        all: 'All',
+        all: 'All links',
         allLinks: 'All links',
         socialMedia: 'Social media',
         projects: 'Projects',
