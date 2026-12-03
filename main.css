@@ -1072,7 +1072,7 @@
         left: -4px;
         height: 2px;
         border-radius: 999px;
-        background: rgba(138, 180, 248, 0.9);
+        background: currentColor;
         content: "";
     }
 
