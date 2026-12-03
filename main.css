@@ -7960,6 +7960,20 @@ body.soft-dark .link-search-panel {
         padding-left: clamp(8px, 3vw, 18px);
     }
 
+    .profile-landing-actions {
+        width: min(calc(100% - 24px), 440px);
+    }
+
+    .profile-landing-description {
+        width: calc(100% - 24px);
+    }
+
+    #landingAnonymousMessageButton,
+    #profileExpandButton {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
     #profileLanding h2 {
         font-size: clamp(26px, 8vw, 32px) !important;
     }
