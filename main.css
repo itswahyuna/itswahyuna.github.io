@@ -7594,6 +7594,7 @@ body:not(.bright) .sent-history-compose:hover {
 
 body.bright .profile-action-row .profile-collapse-toggle {
     border-color: #94a3b8;
+    background: transparent;
     color: #172033;
 }
 
@@ -7952,5 +7953,14 @@ body.soft-dark .link-search-panel {
     #profileLinkCarousel .link-slide-nav.is-stuck {
         padding-right: 10px;
         padding-left: 10px;
+    }
+
+    .profile-landing {
+        padding-right: clamp(8px, 3vw, 18px);
+        padding-left: clamp(8px, 3vw, 18px);
+    }
+
+    #profileLanding h2 {
+        font-size: clamp(26px, 8vw, 32px) !important;
     }
 }
