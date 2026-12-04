@@ -362,7 +362,7 @@ function cacheModePreference(mode) {
     try {
         localStorage.setItem('wahyuna-theme-cache', mode);
     } catch (error) {
-        console.error('Could not cache appearance preference.', error);
+        console.error(error);
     }
 }
 
@@ -569,7 +569,7 @@ async function loadProfile() {
         document.querySelector('.profile-img').setAttribute('aria-label', `Open ${profileName}'s profile`);
         syncTypingState();
     } catch (error) {
-        console.error('Could not load profile data.', error);
+        console.error(error);
     } finally {
         window.dispatchEvent(new Event('profile-data-loaded'));
     }
@@ -1497,6 +1497,7 @@ floatingCommentForm.addEventListener('submit', async (event) => {
 
     setFloatingCommentOpen(false);
 
+
     try {
         const response = await fetch(API, {
             method: 'POST',
@@ -1512,9 +1513,8 @@ floatingCommentForm.addEventListener('submit', async (event) => {
 
         const result = await response.json();
 
-
         if (!response.ok || !result.success) {
-            throw new Error('E304');
+            throw new Error(result.error || 'E304');
         }
 
         toastt('The message has been sent.');
@@ -1525,12 +1525,11 @@ floatingCommentForm.addEventListener('submit', async (event) => {
             await saveSentMessage(name, message, device);
             await incrementAnonymousMessages();
         } catch (storageError) {
-
+            console.error(storageError);
             toastt('Message sent (error)');
         }
 
     } catch (error) {
-
         console.error(error);
 
         const errorMessage = error.message || "";
@@ -1546,30 +1545,38 @@ floatingCommentForm.addEventListener('submit', async (event) => {
             return;
         }
 
-        const isSpam = error.message === 'spam detected';
-        const isDailyLimit = error.message === 'You have already sent 3 messages today';
-
-        if (isSpam || isDailyLimit) {
+        if (errorMessage === 'spam detected') {
             resetFloatingForm();
             setFloatingCommentOpen(false);
+
             try {
                 await setAnonymousMessageBlocked();
             } catch (storageError) {
                 console.error(storageError);
             }
+
+            toastt('You have already sent 3 messages today');
+            return;
+        }
+
+        if (errorMessage === 'You have already sent 3 messages today') {
+            resetFloatingForm();
+            setFloatingCommentOpen(false);
+
+            try {
+                await setAnonymousMessageBlocked();
+            } catch (storageError) {
+                console.error(storageError);
+            }
+
             toastt('You have already sent 3 messages today');
             return;
         }
 
         setFloatingCommentOpen(true);
-
-        if (error.message === 'success') {
-            toastt('This message has already been sent');
-        }
-        else {
-            toastt('error');
-        }
+        toastt('server.wahyuna.my.id error');
     }
+
 
     // end api
 
