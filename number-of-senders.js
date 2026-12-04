@@ -155,7 +155,7 @@ async function nos(forceRefresh = false) {
 
     try {
         const response = await fetch(
-            "https://wahyunaserver.wahyunadragon.workers.dev/number-of-senders",
+            "https://server.wahyuna.my.id/number-of-senders",
             {
                 method: "POST",
                 headers: {

@@ -1377,7 +1377,7 @@ if (floatingTriggerButton) floatingLabelResizeObserver.observe(floatingTriggerBu
 if (landingAnonymousMessageButton) floatingLabelResizeObserver.observe(landingAnonymousMessageButton);
 
 // API
-const API = "https://wahyunaserver.wahyunadragon.workers.dev/am";
+const API = "https://server.wahyuna.my.id/am";
 
 function detectDevice() {
     const ua = navigator.userAgent;

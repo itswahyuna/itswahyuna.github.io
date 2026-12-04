@@ -1,6 +1,6 @@
 
 const API =
-    "https://wahyunaserver.wahyunadragon.workers.dev";
+    "https://server.wahyuna.my.id";
 
 const RECEIVE_API =
     API + "/receive-anonymous-messages";
