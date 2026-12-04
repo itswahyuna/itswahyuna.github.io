@@ -1,4 +1,4 @@
-const CACHE_NAME = "wahyuna-v1.3.130";
+const CACHE_NAME = "wahyuna-v1.3.131";
 const CACHE_FILES = [ 
     "./", 
     "./index.html",
