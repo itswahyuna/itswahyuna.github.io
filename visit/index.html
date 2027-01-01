@@ -5,11 +5,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="../assets/favicon.ico" type="image/x-icon">
     <script>
         (() => {
             document.title = 'Loading...';
             const target = new URLSearchParams(window.location.search).get('u');
-            if (!target) return;
+            if (!target) {
+                document.title = 'not found';
+                document.addEventListener("DOMContentLoaded", function () {
+                    document.body.innerHTML = '<p style="font-family: Arial, sans-serif;">not found</p>';
+                });
+
+                return;
+            }
 
             try {
                 const targetUrl = new URL(target, window.location.origin);
@@ -17,6 +25,10 @@
                     window.location.replace(targetUrl.href);
                 }
             } catch (error) {
+                document.title = 'Error';
+                document.addEventListener("DOMContentLoaded", function () {
+                    document.body.innerHTML = '<p style="font-family: Arial, sans-serif;">error</p>';
+                });
                 console.error(error);
             }
         })();
