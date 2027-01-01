@@ -13,6 +13,10 @@ const interfaceTranslations = {
         languageSaveFailed: 'Could not save your language preference',
         openNavigation: 'Open navigation menu',
         closeNavigation: 'Close navigation menu',
+        mainMenu: 'MAIN MENU',
+        home: 'Home',
+        settings: 'SETTINGS',
+        information: 'INFORMATION',
         navigationAlwaysOpen: 'Navigation menu always open',
         close: 'Close',
         privacyPolicy: 'Privacy Policy',
@@ -86,7 +90,8 @@ const interfaceTranslations = {
         removeFromSearchHistory: 'Remove from Search History',
         anonymousMessageAction: 'Anonymous Message',
         shortMessage: 'Msg',
-        intro: "Hi, I'm {name}."
+        intro: "Hi, I'm {name}.",
+        happyNewYear: 'Happy New Year {year}'
     },
     id: {
         language: 'Bahasa',
@@ -102,6 +107,22 @@ const interfaceTranslations = {
         languageSaveFailed: 'Preferensi bahasa tidak dapat disimpan',
         openNavigation: 'Buka menu navigasi',
         closeNavigation: 'Tutup menu navigasi',
+        mainMenu: 'MENU UTAMA',
+        home: 'Beranda',
+        settings: 'SETELAN',
+        information: 'INFORMASI',
+        mainMenu: 'MENU UTAMA',
+        home: 'Beranda',
+        settings: 'PANGATURAN',
+        information: 'INFORMASI',
+        mainMenu: 'MENU UTAMA',
+        home: 'Beranda',
+        settings: 'TETAPAN',
+        information: 'INFORMASI',
+        mainMenu: 'MENU UTAMA',
+        home: 'Beranda',
+        settings: 'PENGATURAN',
+        information: 'INFORMASI',
         navigationAlwaysOpen: 'Menu navigasi selalu terbuka',
         close: 'Tutup',
         privacyPolicy: 'Kebijakan Privasi',
@@ -175,7 +196,8 @@ const interfaceTranslations = {
         removeFromSearchHistory: 'Hapus dari Riwayat Pencarian',
         anonymousMessageAction: 'Pesan Anonim',
         shortMessage: 'Pesan',
-        intro: 'Hai, Saya {name}.'
+        intro: 'Hai, Saya {name}.',
+        happyNewYear: 'Selamat Tahun Baru {year}'
     },
     ms: {
         language: 'Bahasa',
@@ -264,7 +286,8 @@ const interfaceTranslations = {
         removeFromSearchHistory: 'Buang daripada Sejarah Carian',
         anonymousMessageAction: 'Mesej Samaran',
         shortMessage: 'Mesej',
-        intro: 'Hai, saya {name}.'
+        intro: 'Hai, saya {name}.',
+        happyNewYear: 'Selamat Tahun Baru {year}'
     },
     su: {
         language: 'Basa',
@@ -353,7 +376,8 @@ const interfaceTranslations = {
         removeFromSearchHistory: 'Hapus tina Riwayat Pilarian',
         anonymousMessageAction: 'Pesen Anonim',
         shortMessage: 'Pesen',
-        intro: 'Hai, Aing {name}.'
+        intro: 'Hai, Aing {name}.',
+        happyNewYear: 'Wilujeng Taun Baru {year}'
     },
     jv: {
         language: 'Basa',
@@ -442,7 +466,8 @@ const interfaceTranslations = {
         removeFromSearchHistory: 'Busak saka Riwayat Panelusuran',
         anonymousMessageAction: 'Pesen Anonim',
         shortMessage: 'Pesen',
-        intro: 'Halo, aku {name}.'
+        intro: 'Halo, aku {name}.',
+        happyNewYear: 'Sugeng Warsa Enggal {year}'
     },
     zh: {
         language: '语言',
@@ -458,6 +483,10 @@ const interfaceTranslations = {
         languageSaveFailed: '无法保存语言偏好设置',
         openNavigation: '打开导航菜单',
         closeNavigation: '关闭导航菜单',
+        mainMenu: '主菜单',
+        home: '主页',
+        settings: '设置',
+        information: '信息',
         navigationAlwaysOpen: '导航菜单始终打开',
         close: '关闭',
         privacyPolicy: '隐私政策',
@@ -531,7 +560,8 @@ const interfaceTranslations = {
         removeFromSearchHistory: '从搜索历史中删除',
         anonymousMessageAction: '匿名消息',
         shortMessage: '消息',
-        intro: '你好，我是 {name}。'
+        intro: '你好，我是 {name}。',
+        happyNewYear: '新年快乐 {year}'
     }
 };
 

@@ -12,6 +12,112 @@
         overscroll-behavior-y: none;
     }
 
+    html,
+    body {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+        display: none;
+    }
+
+    .new-year-fireworks {
+        position: fixed;
+        inset: 0;
+        z-index: 99990;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        pointer-events: none;
+        contain: strict;
+    }
+
+    .new-year-fireworks::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: rgba(0, 0, 0, 0.32);
+        pointer-events: none;
+        animation: newYearBackdropInOut 5s ease both;
+    }
+
+    .new-year-fireworks-title {
+        position: absolute;
+        top: 46%;
+        left: 50%;
+        z-index: 2;
+        width: max-content;
+        max-width: calc(100% - 32px);
+        margin: 0;
+        transform: translate(-50%, -50%);
+        padding: 20px 24px;
+        background: linear-gradient(135deg, #fff3a6 8%, #ffd43b 22%, #ff4d8d 45%, #32b8ff 68%, #b794f6 82%, #fff3a6 96%);
+        background-size: 150% 150%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+        font-size: clamp(32px, 7vw, 56px);
+        font-weight: 800;
+        line-height: 1.08;
+        text-align: center;
+        -webkit-text-stroke: 1px rgba(0, 0, 0, 0.55);
+        text-shadow:
+            0 2px 8px rgba(255, 255, 255, 0.55),
+            0 0 14px rgba(255, 212, 59, 0.65);
+        pointer-events: none;
+        animation:
+            newYearTitleInOut 5s cubic-bezier(0.22, 1, 0.36, 1) both,
+            newYearTitleShimmer 3.2s ease-in-out infinite alternate;
+    }
+
+    @media (min-width: 409px) {
+        .new-year-fireworks-title {
+            font-size: clamp(24px, 4vw, 48px);
+            padding: 16px 20px;
+        }
+    }
+
+    .new-year-fireworks-toggle {
+        position: absolute;
+        right: 18px;
+        bottom: 18px;
+        z-index: 3;
+        width: 42px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 50%;
+        background: rgba(10, 12, 18, 0.72);
+        color: #fff;
+        pointer-events: auto;
+        cursor: pointer;
+    }
+
+    @keyframes newYearBackdropInOut {
+        0%, 100% { opacity: 0; }
+        12%, 78% { opacity: 1; }
+    }
+
+    @keyframes newYearTitleShimmer {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 150% 50%; }
+    }
+
+    @keyframes newYearTitleInOut {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.82); }
+        12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -50%) scale(1.08); }
+    }
+
     html.theme-loading body {
         visibility: hidden;
     }
@@ -645,7 +751,7 @@
         justify-content: center;
         width: 100vw;
         min-height: clamp(210px, 30vh, 320px);
-        margin: 0 0 12px;
+        margin: 0 0 4px;
         margin-left: calc(50% - 50vw);
         padding: clamp(24px, 5vw, 48px) clamp(20px, 5vw, 48px);
         overflow: hidden;
@@ -978,7 +1084,7 @@
         width: 100%;
         justify-content: stretch;
         column-gap: 0;
-        margin: 0 0 24px;
+        margin: 0 0 16px;
         overflow-x: auto;
         border-bottom: 1px solid transparent;
         scrollbar-width: none;
@@ -1022,14 +1128,14 @@
 
     .link-slide-tab {
         position: relative;
-        flex: 0 0 33.333%;
-        width: 33.333%;
+        flex: 1 1 0;
+        width: auto;
         min-width: max-content;
         display: flex;
         align-items: center;
         justify-content: center;
         min-height: 48px;
-        padding: 0 12px;
+        padding: 0 8px;
         border: 0;
         border-radius: 0;
         background: transparent;
@@ -2817,6 +2923,20 @@
         padding: 0 4px 24px 8px;
     }
 
+    .sidebar-section-label {
+        margin: 8px 14px 4px;
+        color: #8a8a8f;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .sidebar-section-settings,
+    .sidebar-section-information {
+        margin-top: 18px;
+    }
+
     .sidebar-close-btn {
         width: 42px;
         height: 42px;
@@ -2920,6 +3040,17 @@
     .sidebar-link-btn:active {
         transform: scale(0.98);
         box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.08);
+    }
+
+    .sidebar-link-btn.sidebar-link-active {
+        background: rgba(40, 116, 208, 0.18);
+        color: #82b5f5;
+        font-weight: 700;
+    }
+
+    body.bright .sidebar-link-btn.sidebar-link-active {
+        background: #dfeaff;
+        color: #2874d0;
     }
 
     .language-backdrop {
@@ -3248,6 +3379,90 @@
 
     body.bright .sidebar-copyright {
         color: rgba(17, 17, 17, 0.5);
+    }
+
+    @media (max-width: 759px) {
+        .site-sidebar {
+            width: min(82vw, 320px);
+            padding: 22px 14px 18px;
+        }
+
+        .sidebar-header {
+            min-height: 68px;
+            justify-content: flex-start;
+            gap: 10px;
+            margin: 0 0 10px;
+            padding: 0 8px 10px;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+        }
+
+        .sidebar-header .top-navbar-brand {
+            width: 100%;
+            height: 44px;
+            flex: 1 1 auto;
+            justify-content: flex-start;
+        }
+
+        .sidebar-header .brand-logo {
+            width: auto;
+            max-width: 140px;
+            height: 44px;
+            object-fit: contain;
+            object-position: left center;
+        }
+
+        .sidebar-close-btn {
+            width: 38px;
+            height: 38px;
+            border: 0;
+            background: transparent;
+        }
+
+        .sidebar-links {
+            gap: 4px;
+            padding: 0 4px;
+        }
+
+        .sidebar-section-label {
+            margin: 10px 12px 4px;
+            color: #8a8a8f;
+        }
+
+        body:not(.bright) .sidebar-section-label {
+            color: #a7a7ad;
+        }
+
+        .sidebar-link-btn {
+            min-height: 50px;
+            gap: 12px;
+            border-radius: 10px;
+            background: transparent;
+            color: inherit;
+        }
+
+        .sidebar-link-btn.sidebar-link-active {
+            background: #dfeaff;
+            color: #2874d0;
+            font-weight: 700;
+        }
+
+        body:not(.bright) .sidebar-link-btn.sidebar-link-active {
+            background: rgba(40, 116, 208, 0.20);
+            color: #82b5f5;
+        }
+
+        .sidebar-copyright {
+            align-self: center;
+            margin: auto 0 0;
+            padding: 10px 14px;
+            border: 0;
+            background: transparent;
+        }
+
+        body:not(.bright) .sidebar-copyright {
+            border: 0;
+            background: transparent;
+        }
     }
 
     @media (max-width: 299px) {
@@ -4335,6 +4550,27 @@
         display: flex;
         align-items: center;
         gap: 10px;
+    }
+
+    .sent-history-user {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .sent-history-user i {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 28px;
+        border: 1px solid rgba(128, 128, 128, 0.16);
+        border-radius: 50%;
+        background: rgba(128, 128, 128, 0.10);
+        font-size: 12px;
     }
 
     .sent-history-card-top strong {
@@ -5508,6 +5744,14 @@ body.bright .anonymous-messages {
 }
 
 @media (min-width: 1050px) {
+    #profileLinkCarousel .link-slide-nav {
+        margin-bottom: 24px;
+    }
+
+    #profileLinkCarousel .link-slide {
+        padding-top: 24px;
+    }
+
     :root {
         --desktop-content-width: min(700px, calc(100vw - 620px));
     }
@@ -5771,12 +6015,8 @@ body.bright .anonymous-messages {
     }
 
     .site-sidebar .sidebar-header::before {
-        color: rgba(128, 128, 128, 0.72);
-        content: "Explore";
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        content: "";
+        display: none;
     }
 
     .site-sidebar .sidebar-links {
@@ -6033,33 +6273,33 @@ body.desktop-message-open .floating-comment-overlay.hidden {
 }
 
 body.desktop-message-open .floating-comment-widget {
-    top: auto;
+    top: 50%;
     right: auto;
-    bottom: 24px;
+    bottom: auto;
     left: 50%;
     width: min(430px, calc(100vw - 48px));
     height: auto !important;
     max-height: min(72vh, 520px);
     border-radius: 26px;
     z-index: 1500;
-    transform: translateX(-50%);
+    transform: translate(-50%, -50%);
     transition: none;
 }
 
 body.desktop-message-open .floating-comment-widget.desktop-message-opening {
     animation: desktopMessageOpenAnimation 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-    transform-origin: bottom center;
+    transform-origin: center;
 }
 
 @keyframes desktopMessageOpenAnimation {
     from {
         opacity: 0;
-        transform: translate(-50%, 28px) scaleY(0.94);
+        transform: translate(-50%, -50%) scale(0.94);
     }
 
     to {
         opacity: 1;
-        transform: translate(-50%, 0) scaleY(1);
+        transform: translate(-50%, -50%) scale(1);
     }
 }
 
@@ -6070,12 +6310,12 @@ body.desktop-message-open .floating-comment-widget.closing {
 @keyframes desktopMessageCloseAnimation {
     from {
         opacity: 1;
-        transform: translate(-50%, 0) scaleY(1);
+        transform: translate(-50%, -50%) scale(1);
     }
 
     to {
         opacity: 0;
-        transform: translate(-50%, 18px) scaleY(0.08);
+        transform: translate(-50%, -50%) scale(0.94);
     }
 }
 
@@ -6089,6 +6329,40 @@ body.desktop-message-open .floating-comment-widget.show-sent-history .floating-c
 
 body.desktop-message-open .floating-comment-widget .floating-history-toggle {
     display: none;
+}
+
+@media (min-width: 1050px) {
+    body.desktop-message-open .floating-comment-header {
+        min-height: 54px;
+        padding: 10px 18px;
+        justify-content: center;
+        cursor: default;
+        touch-action: manipulation;
+    }
+
+    body.desktop-message-open .floating-comment-header::before {
+        display: none;
+    }
+
+    body.desktop-message-open .floating-comment-title {
+        margin: 0;
+        line-height: 30px;
+    }
+
+    body.desktop-message-open .floating-comment-close {
+        top: 12px;
+    }
+}
+
+@media (min-width: 1050px) {
+    body.desktop-message-open .floating-comment-header {
+        cursor: default;
+        touch-action: manipulation;
+    }
+
+    body.desktop-message-open .floating-comment-header::before {
+        display: none;
+    }
 }
 
 body:not(.bright) #profileLinkCarousel .link-card {
@@ -6922,12 +7196,8 @@ body:not(.bright) .link-search-slide-carousel .link-slide-nav.is-stuck {
     }
 
     .site-sidebar .sidebar-header::before {
-        color: rgba(128, 128, 128, 0.72);
-        content: "Explore";
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        content: "";
+        display: none;
     }
 
     .site-sidebar .sidebar-links {
@@ -7066,6 +7336,22 @@ body:not(.bright) .link-search-slide-carousel .link-slide-nav.is-stuck {
 }
 
 @media (min-width: 1050px) {
+    .profile-landing {
+        min-height: 0;
+        height: auto;
+        padding-top: 16px;
+        padding-bottom: 16px;
+        margin-bottom: 0;
+    }
+
+    .profile-landing-content {
+        gap: 12px;
+    }
+
+    #profileLinkCarousel .link-slide-nav {
+        margin-bottom: 0;
+    }
+
     .link-search-panel {
         min-height: 200px;
         max-height: min(82vh, 720px);
@@ -7387,6 +7673,25 @@ body.soft-dark .link-search-results .link-card {
 }
 
 @media (min-width: 760px) {
+    .site-sidebar .sidebar-link-btn.sidebar-link-active {
+        background: rgba(40, 116, 208, 0.18);
+        color: #82b5f5;
+        font-weight: 700;
+    }
+
+    .site-sidebar .sidebar-link-btn.sidebar-link-active .sidebar-icon {
+        color: #82b5f5;
+    }
+
+    body.bright .site-sidebar .sidebar-link-btn.sidebar-link-active {
+        background: #dfeaff;
+        color: #2874d0;
+    }
+
+    body.bright .site-sidebar .sidebar-link-btn.sidebar-link-active .sidebar-icon {
+        color: #2874d0;
+    }
+
     .profile-landing-content {
         align-items: center;
         text-align: center;

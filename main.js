@@ -660,6 +660,7 @@ const floatingCommentForm = document.getElementById('floatingCommentForm');
 const floatingCommentOverlay = document.getElementById('floatingCommentOverlay');
 const floatingCommentHeader = document.getElementById('floatingCommentHeader');
 const floatingCommentTitleText = document.getElementById('floatingCommentTitleText');
+const fullDesktopLayoutMedia = window.matchMedia('(min-width: 1050px)');
 const floatingSubmitText = document.getElementById('floatingSubmitText');
 const floatingTextarea = floatingCommentForm?.querySelector('textarea');
 const floatingNameInput = document.getElementById('floatingNameInput');
@@ -777,7 +778,10 @@ async function renderSentMessageHistory() {
         <div class="sent-history-item" data-message-index="${index}">
             <article class="sent-history-card">
                 <div class="sent-history-card-top">
-                    <strong>${escapeHTML(item?.name || 'Anonymous')}</strong>
+                    <div class="sent-history-user">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                        <strong>${escapeHTML(item?.name || 'Anonymous')}</strong>
+                    </div>
                     <time>${escapeHTML(formatSentMessageTime(item?.timestamp))}</time>
                     <button type="button" class="sent-history-delete" aria-label="Delete this message">
                         <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
@@ -1105,11 +1109,17 @@ function setFloatingCommentOpen(isOpen) {
     }
 
     const isMobile = window.innerWidth <= 600;
+    const isDesktopCommentLayout = fullDesktopLayoutMedia.matches;
     const transformValues = isMobile ? {
         openStart: 'translate(0, 30px) scaleY(0.94)',
         openEnd: 'translate(0, 0) scaleY(1)',
         resting: 'translate(0, 0)',
         closeEnd: 'translate(0, 18px) scaleY(0.08)'
+    } : isDesktopCommentLayout ? {
+        openStart: 'translate(-50%, -50%) scale(0.94)',
+        openEnd: 'translate(-50%, -50%) scale(1)',
+        resting: 'translate(-50%, -50%)',
+        closeEnd: 'translate(-50%, -50%) scale(0.94)'
     } : {
         openStart: 'translate(-50%, 30px) scaleY(0.94)',
         openEnd: 'translate(-50%, 0) scaleY(1)',
@@ -1254,6 +1264,7 @@ let dragHandlersBound = false;
 
 function handleSheetPointerDown(event) {
     if (!floatingCommentWidget) return;
+    if (fullDesktopLayoutMedia.matches) return;
     if (event.target && event.target.closest('.floating-comment-close')) return;
 
     const rect = floatingCommentWidget.getBoundingClientRect();
@@ -1318,7 +1329,12 @@ function unbindSheetDragHandlers() {
 }
 
 function syncSheetMode() {
-    bindSheetDragHandlers();
+    if (fullDesktopLayoutMedia.matches) {
+        unbindSheetDragHandlers();
+        dragState = null;
+    } else {
+        bindSheetDragHandlers();
+    }
 }
 
 async function setAnonymousMessageBlocked() {
@@ -1331,6 +1347,7 @@ async function setAnonymousMessageBlocked() {
 }
 
 syncSheetMode();
+fullDesktopLayoutMedia.addEventListener('change', syncSheetMode);
 
 const urlParams = new URLSearchParams(window.location.search);
 const shouldAutoOpenAnonymousMessage = urlParams.get('message')?.trim().toLowerCase() === 'anonymous';
@@ -1356,6 +1373,7 @@ landingAnonymousMessageButton?.addEventListener('click', () => {
 });
 floatingCommentClose.addEventListener('click', () => setFloatingCommentOpen(false));
 floatingCommentOverlay.addEventListener('click', () => {
+    if (fullDesktopLayoutMedia.matches) return;
     if (floatingCommentWidget?.classList.contains('show-sent-history')) {
         setSentHistoryOpen(false);
         return;
@@ -1495,9 +1513,6 @@ floatingCommentForm.addEventListener('submit', async (event) => {
         deviceInput.value = device;
     }
 
-    setFloatingCommentOpen(false);
-
-
     try {
         const response = await fetch(API, {
             method: 'POST',
@@ -1524,6 +1539,12 @@ floatingCommentForm.addEventListener('submit', async (event) => {
             await markSentToday();
             await saveSentMessage(name, message, device);
             await incrementAnonymousMessages();
+            if (!fullDesktopLayoutMedia.matches) {
+                setFloatingCommentOpen(true);
+                await new Promise(resolve => window.requestAnimationFrame(resolve));
+                await renderSentMessageHistory();
+                setSentHistoryOpen(true);
+            }
         } catch (storageError) {
             console.error(storageError);
             toastt('Message sent (error)');
@@ -1613,10 +1634,6 @@ const openedLinkHistoryStorageKey = 'search_history_link';
 const legacyOpenedLinkHistoryStorageKey = '__openedLinkHistory';
 let linkSearchIsOpen = false;
 let linkSearchClosePending = false;
-let linkCardPressTimer = null;
-let linkCardPressTarget = null;
-let linkCardPressStart = null;
-let linkCardPointerIsDown = false;
 let suppressLinkCardClick = null;
 let suppressLinkCardClickTimer = null;
 let loadedLinkData = [];
@@ -1628,9 +1645,6 @@ let sidebarPreviousOverflow = '';
 let desktopHistorySidebarOpen = false;
 const persistentSidebarMedia = window.matchMedia(
     '(min-width: 760px)'
-);
-const fullDesktopLayoutMedia = window.matchMedia(
-    '(min-width: 1050px)'
 );
 const desktopHistorySidebarMedia = window.matchMedia(
     '(min-width: 1050px)'
@@ -2094,6 +2108,59 @@ sidebarToggle?.addEventListener('click', () => {
 });
 sidebarBackdrop?.addEventListener('click', () => closeSiteSidebar());
 sidebarClose?.addEventListener('click', () => closeSiteSidebar());
+document.getElementById('sidebarHomeButton')?.addEventListener('click', () => {
+    closeSiteSidebar(false);
+    window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'auto'
+            : 'smooth'
+    });
+});
+
+document.querySelector('.sidebar-links')?.addEventListener('click', event => {
+    const button = event.target instanceof Element
+        ? event.target.closest('.sidebar-link-btn')
+        : null;
+    if (!button) return;
+    setSidebarActiveItem(button);
+    try {
+        localStorage.setItem('wahyuna-sidebar-active', button.id || button.dataset.policyType || '');
+    } catch (error) {
+        console.error('Could not save active sidebar item.', error);
+    }
+});
+
+function setSidebarActiveItem(activeButton) {
+    if (!(activeButton instanceof Element)) return;
+    document.querySelectorAll('.sidebar-link-btn').forEach(item => {
+        item.classList.remove('sidebar-link-active');
+        item.removeAttribute('aria-current');
+    });
+    activeButton.classList.add('sidebar-link-active');
+    activeButton.setAttribute('aria-current', 'page');
+}
+
+function restoreSidebarActiveItem() {
+    let savedId = '';
+    try {
+        savedId = localStorage.getItem('wahyuna-sidebar-active') || '';
+    } catch (error) {
+        console.error('Could not restore active sidebar item.', error);
+    }
+
+    const buttons = Array.from(document.querySelectorAll('.sidebar-link-btn'));
+    const target = savedId
+        ? buttons.find(button =>
+            button.id === savedId || button.dataset.policyType === savedId
+        )
+        : document.getElementById('sidebarHomeButton');
+    const activeButton = target || document.getElementById('sidebarHomeButton');
+
+    setSidebarActiveItem(activeButton);
+}
+
+restoreSidebarActiveItem();
 siteSidebar?.addEventListener('click', event => {
     const policyButton = event.target.closest('[data-policy-type]');
     if (!policyButton) return;
@@ -2948,45 +3015,7 @@ function markLinkCardClickSuppressed(card) {
     }, 1000);
 }
 
-function clearLinkCardPress() {
-    clearTimeout(linkCardPressTimer);
-    linkCardPointerIsDown = false;
-    linkCardPressTarget = null;
-    linkCardPressStart = null;
-}
-
-function handleLinkCardPointerMove(event) {
-    if (!linkCardPointerIsDown || !linkCardPressStart) return;
-    if (
-        Math.abs(event.clientX - linkCardPressStart.x) > 10 ||
-        Math.abs(event.clientY - linkCardPressStart.y) > 10
-    ) {
-        clearTimeout(linkCardPressTimer);
-        linkCardPointerIsDown = false;
-    }
-}
-
 [allLinkCards, linkCards, fromMeCards, linkSearchResults].filter(Boolean).forEach(container => {
-    container.addEventListener('pointerdown', event => {
-        if (document.documentElement.classList.contains('smartwatch-mode')) return;
-        if (event.button !== 0 || !(event.target instanceof Element)) return;
-        const card = event.target.closest('.link-card');
-        if (!card || !container.contains(card)) return;
-
-        clearTimeout(linkCardPressTimer);
-        linkCardPressTarget = card;
-        linkCardPressStart = { x: event.clientX, y: event.clientY };
-        linkCardPointerIsDown = true;
-        const pressTrigger = event.target instanceof HTMLElement && event.target.matches('.link-card-menu')
-            ? event.target
-            : card;
-        linkCardPressTimer = window.setTimeout(() => {
-            if (!linkCardPointerIsDown || !linkCardPressTarget) return;
-            markLinkCardClickSuppressed(linkCardPressTarget);
-            showLinkActionDialog(linkCardPressTarget, pressTrigger);
-        }, 150);
-    });
-
     container.addEventListener('contextmenu', event => {
         if (document.documentElement.classList.contains('smartwatch-mode')) {
             event.preventDefault();
@@ -2994,9 +3023,7 @@ function handleLinkCardPointerMove(event) {
         }
         const card = event.target instanceof Element ? event.target.closest('.link-card') : null;
         if (!card || !container.contains(card)) return;
-
         event.preventDefault();
-        clearLinkCardPress();
         markLinkCardClickSuppressed(card);
         const trigger = event.target instanceof HTMLElement && event.target.matches('.link-card-menu')
             ? event.target
@@ -3005,16 +3032,17 @@ function handleLinkCardPointerMove(event) {
     });
 });
 
-document.addEventListener('pointermove', handleLinkCardPointerMove);
-document.addEventListener('pointerup', clearLinkCardPress);
-document.addEventListener('pointercancel', clearLinkCardPress);
 document.addEventListener('contextmenu', event => {
     if (document.documentElement.classList.contains('smartwatch-mode')) {
         event.preventDefault();
         event.stopPropagation();
         return;
     }
-    if (!(event.target instanceof Element) || !event.target.closest('img')) return;
+    if (
+        !(event.target instanceof Element) ||
+        event.target.closest('.link-card') ||
+        !event.target.closest('img')
+    ) return;
     event.preventDefault();
     event.stopPropagation();
 }, true);
@@ -3806,3 +3834,192 @@ function sender(text) {
         toast.classList.remove("show");
     }, 4000);
 }
+
+let newYearFireworksInstance = null;
+let newYearFireworksContainer = null;
+let newYearFireworksScriptPromise = null;
+let newYearFireworksStopTimer = null;
+let newYearFireworksLaunchTimer = null;
+let newYearFireworksReadyTimer = null;
+let newYearFireworksMuted = false;
+let newYearFireworksAudioContext = null;
+let newYearFireworksAudioEnabled = false;
+
+function isNewYearFireworksPeriod(date = new Date()) {
+    return date.getMonth() === 0 && date.getDate() >= 1 && date.getDate() <= 3;
+}
+
+function unlockNewYearFireworksAudio() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    newYearFireworksAudioEnabled = true;
+    if (!newYearFireworksAudioContext) {
+        newYearFireworksAudioContext = new AudioContextClass();
+    }
+    if (newYearFireworksAudioContext.state === 'suspended') {
+        newYearFireworksAudioContext.resume().catch(() => {});
+    }
+}
+
+function playNewYearExplosionSound() {
+    if (!newYearFireworksAudioEnabled || newYearFireworksMuted) return;
+    if (!newYearFireworksAudioContext) unlockNewYearFireworksAudio();
+    if (!newYearFireworksAudioContext || newYearFireworksAudioContext.state !== 'running') return;
+
+    const context = newYearFireworksAudioContext;
+    const now = context.currentTime;
+    const duration = 0.38;
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let index = 0; index < data.length; index += 1) {
+        const decay = 1 - index / data.length;
+        data[index] = (Math.random() * 2 - 1) * decay * decay;
+    }
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1200, now);
+    filter.frequency.exponentialRampToValueAtTime(80, now + duration);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    source.buffer = buffer;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(context.destination);
+    source.start(now);
+    source.stop(now + duration);
+}
+
+document.addEventListener('pointerdown', unlockNewYearFireworksAudio, { once: true, capture: true });
+document.addEventListener('keydown', unlockNewYearFireworksAudio, { once: true, capture: true });
+document.addEventListener('touchstart', unlockNewYearFireworksAudio, { once: true, passive: true, capture: true });
+
+function loadNewYearFireworksLibrary() {
+    if (window.Fireworks) return Promise.resolve(window.Fireworks);
+    if (newYearFireworksScriptPromise) return newYearFireworksScriptPromise;
+    newYearFireworksScriptPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/fireworks-js@2.x/dist/index.umd.js';
+        script.addEventListener('load', () => {
+            if (window.Fireworks) resolve(window.Fireworks);
+            else reject(new Error('Fireworks library did not initialize'));
+        }, { once: true });
+        script.addEventListener('error', () => reject(new Error('Could not load fireworks library')), { once: true });
+        document.head.appendChild(script);
+    });
+    return newYearFireworksScriptPromise;
+}
+
+function stopNewYearFireworks() {
+    clearTimeout(newYearFireworksStopTimer);
+    clearTimeout(newYearFireworksLaunchTimer);
+    newYearFireworksStopTimer = null;
+    newYearFireworksLaunchTimer = null;
+    if (newYearFireworksInstance) {
+        try {
+            newYearFireworksInstance.stop(true);
+        } catch (error) {
+            console.error('Could not stop fireworks.', error);
+        }
+        newYearFireworksInstance = null;
+    }
+    newYearFireworksContainer?.remove();
+    newYearFireworksContainer = null;
+    scrollToTopButton?.removeAttribute('aria-disabled');
+    scrollToTopButton?.removeAttribute('disabled');
+}
+
+async function startNewYearFireworks() {
+    if (
+        newYearFireworksInstance ||
+        !isNewYearFireworksPeriod() ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return;
+
+    try {
+        const fireworksLibrary = await loadNewYearFireworksLibrary();
+        if (!isNewYearFireworksPeriod()) return;
+        const Fireworks = fireworksLibrary.default || fireworksLibrary;
+        newYearFireworksContainer = document.createElement('div');
+        newYearFireworksContainer.className = 'new-year-fireworks';
+        newYearFireworksContainer.setAttribute('aria-hidden', 'true');
+
+        const yearTitle = document.createElement('div');
+        yearTitle.className = 'new-year-fireworks-title';
+        yearTitle.setAttribute('aria-hidden', 'true');
+        yearTitle.textContent = translate('happyNewYear').replace('{year}', String(new Date().getFullYear()));
+        newYearFireworksContainer.appendChild(yearTitle);
+
+        const soundToggle = document.createElement('button');
+        soundToggle.type = 'button';
+        soundToggle.className = 'new-year-fireworks-toggle';
+        soundToggle.setAttribute('aria-label', 'Mute fireworks sound');
+        soundToggle.innerHTML = '<i class="fa-solid fa-volume-high" aria-hidden="true"></i>';
+        soundToggle.addEventListener('click', event => {
+            event.stopPropagation();
+            newYearFireworksMuted = !newYearFireworksMuted;
+            soundToggle.innerHTML = newYearFireworksMuted
+                ? '<i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>'
+                : '<i class="fa-solid fa-volume-high" aria-hidden="true"></i>';
+            if (!newYearFireworksMuted) unlockNewYearFireworksAudio();
+        });
+        newYearFireworksContainer.appendChild(soundToggle);
+        document.body.appendChild(newYearFireworksContainer);
+
+        newYearFireworksInstance = new Fireworks(newYearFireworksContainer, {
+            autoresize: true,
+            opacity: 0.6,
+            acceleration: 1.05,
+            friction: 0.97,
+            gravity: 1.5,
+            particles: 45,
+            traceLength: 3,
+            traceSpeed: 10,
+            explosion: 5,
+            intensity: 12,
+            flickering: 25,
+            mouse: { click: false, move: false },
+            sound: { enabled: false }
+        });
+        newYearFireworksInstance.start();
+        scrollToTopButton?.setAttribute('aria-disabled', 'true');
+        scrollToTopButton?.setAttribute('disabled', 'true');
+
+        const launchRandomFireworks = () => {
+            if (!newYearFireworksInstance) return;
+            const randomCount = Math.floor(Math.random() * 3) + 1;
+            for (let index = 0; index < randomCount; index += 1) {
+                newYearFireworksLaunchTimer = window.setTimeout(() => {
+                    if (!newYearFireworksInstance) return;
+                    newYearFireworksInstance.launch(1);
+                    playNewYearExplosionSound();
+                }, index * (260 + Math.floor(Math.random() * 260)));
+            }
+            newYearFireworksLaunchTimer = window.setTimeout(
+                launchRandomFireworks,
+                900 + Math.floor(Math.random() * 700)
+            );
+        };
+        launchRandomFireworks();
+        newYearFireworksStopTimer = window.setTimeout(stopNewYearFireworks, 5000);
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function replayNewYearFireworks() {
+    unlockNewYearFireworksAudio();
+    if (!isNewYearFireworksPeriod() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    stopNewYearFireworks();
+    await startNewYearFireworks();
+}
+
+window.addEventListener('page-loader-hiding', () => {
+    clearTimeout(newYearFireworksReadyTimer);
+    newYearFireworksReadyTimer = window.setTimeout(startNewYearFireworks, 1000);
+});
+
+scrollToTopButton?.addEventListener('click', () => {
+    if (!newYearFireworksInstance) replayNewYearFireworks();
+});
