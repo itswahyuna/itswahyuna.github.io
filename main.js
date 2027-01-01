@@ -3339,7 +3339,8 @@ linkActionCopy?.addEventListener('click', async () => {
             throw new Error('cannot share this link');
         }
         const visitUrl = new URL('/visit/', window.location.origin);
-        visitUrl.searchParams.set('u', targetUrl.href);
+        const encodedUrl = encodeURIComponent(targetUrl.href);
+        visitUrl.searchParams.set('u', btoa(encodedUrl));
         await navigator.clipboard.writeText(visitUrl.href);
         closeLinkActionDialog();
         toastt('Link copied to clipboard');
