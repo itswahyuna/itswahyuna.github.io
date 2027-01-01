@@ -20,11 +20,12 @@
             }
 
             try {
-                const t = atob(target);
+                const t = decodeURIComponent(atob(target));
                 const url = new URL(t, window.location.origin);
                 if (['http:', 'https:', 'mailto:'].includes(url.protocol)) {
                     window.location.replace(url.href);
                 }
+
             } catch (error) {
                 document.title = 'Error';
                 document.addEventListener("DOMContentLoaded", function () {
