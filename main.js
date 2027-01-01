@@ -2189,7 +2189,7 @@ function buildVisitUrl(href) {
     if (!['http:', 'https:', 'mailto:'].includes(targetUrl.protocol)) {
         return href;
     }
-    const visitUrl = new URL('/visit/', window.location.origin);
+    const visitUrl = new URL('/visit/', btoa(window.location.origin));
     visitUrl.searchParams.set('u', targetUrl.href);
     return visitUrl.href;
 }
@@ -3330,7 +3330,7 @@ linkActionCopy?.addEventListener('click', async () => {
     try {
         const targetUrl = new URL(href, window.location.href);
         if (!['http:', 'https:', 'mailto:'].includes(targetUrl.protocol)) {
-            throw new Error('Cannot share this link');
+            throw new Error('cannot share this link');
         }
         const visitUrl = new URL('/visit/', window.location.origin);
         visitUrl.searchParams.set('u', targetUrl.href);

@@ -20,9 +20,10 @@
             }
 
             try {
-                const targetUrl = new URL(target, window.location.origin);
-                if (['http:', 'https:', 'mailto:'].includes(targetUrl.protocol)) {
-                    window.location.replace(targetUrl.href);
+                const t = atob(target);
+                const url = new URL(t, window.location.origin);
+                if (['http:', 'https:', 'mailto:'].includes(url.protocol)) {
+                    window.location.replace(url.href);
                 }
             } catch (error) {
                 document.title = 'Error';
