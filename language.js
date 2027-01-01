@@ -91,7 +91,8 @@ const interfaceTranslations = {
         anonymousMessageAction: 'Anonymous Message',
         shortMessage: 'Msg',
         intro: "Hi, I'm {name}.",
-        happyNewYear: 'Happy New Year {year}'
+        happyNewYear: 'Happy New Year {year}',
+        happyEidAlFitr: 'Happy Eid Al-Fitr {year} Hijri'
     },
     id: {
         language: 'Bahasa',
@@ -197,7 +198,8 @@ const interfaceTranslations = {
         anonymousMessageAction: 'Pesan Anonim',
         shortMessage: 'Pesan',
         intro: 'Hai, Saya {name}.',
-        happyNewYear: 'Selamat Tahun Baru {year}'
+        happyNewYear: 'Selamat Tahun Baru {year}',
+        happyEidAlFitr: 'Selamat Hari Raya Idul Fitri {year}'
     },
     ms: {
         language: 'Bahasa',
@@ -287,7 +289,8 @@ const interfaceTranslations = {
         anonymousMessageAction: 'Mesej Samaran',
         shortMessage: 'Mesej',
         intro: 'Hai, saya {name}.',
-        happyNewYear: 'Selamat Tahun Baru {year}'
+        happyNewYear: 'Selamat Tahun Baru {year}',
+        happyEidAlFitr: 'Selamat Hari Raya Idul Fitri {year}'
     },
     su: {
         language: 'Basa',
@@ -377,7 +380,8 @@ const interfaceTranslations = {
         anonymousMessageAction: 'Pesen Anonim',
         shortMessage: 'Pesen',
         intro: 'Hai, Aing {name}.',
-        happyNewYear: 'Wilujeng Taun Baru {year}'
+        happyNewYear: 'Wilujeng Taun Baru {year}',
+        happyEidAlFitr: 'Wilujeng Hari Raya Idul Fitri {year} Hijriah'
     },
     jv: {
         language: 'Basa',
@@ -467,7 +471,8 @@ const interfaceTranslations = {
         anonymousMessageAction: 'Pesen Anonim',
         shortMessage: 'Pesen',
         intro: 'Halo, aku {name}.',
-        happyNewYear: 'Sugeng Warsa Enggal {year}'
+        happyNewYear: 'Sugeng Warsa Enggal {year}',
+        happyEidAlFitr: 'Sugeng Hari Raya Idul Fitri {year} Hijriah'
     },
     zh: {
         language: '语言',
@@ -561,7 +566,8 @@ const interfaceTranslations = {
         anonymousMessageAction: '匿名消息',
         shortMessage: '消息',
         intro: '你好，我是 {name}。',
-        happyNewYear: '新年快乐 {year}'
+        happyNewYear: '新年快乐 {year}',
+        happyEidAlFitr: '开斋节快乐 {year} 伊斯兰历'
     }
 };
 

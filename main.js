@@ -2912,7 +2912,11 @@ async function handleLinkCardClick(event, container) {
 
     const mainLink = card.querySelector('.link-card-main');
     const href = mainLink?.getAttribute('href');
-    if (!href || event.defaultPrevented || event.button !== 0) return;
+    if (!href || event.defaultPrevented) return;
+    if (event.button !== 0 && event.button !== undefined) {
+        if (!event.pointerType) return;
+        if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+    }
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     event.preventDefault();
@@ -2928,15 +2932,15 @@ async function handleLinkCardClick(event, container) {
         } catch (error) {
             console.error(error);
         }
-        closeLinkSearch();
+        closeLinkSearch(false);
     }
-    setTimeout(() => {
+    window.requestAnimationFrame(() => {
         if (target.toLowerCase() === '_blank') {
             window.open(href, '_blank', 'noopener,noreferrer');
         } else {
             window.location.href = href;
         }
-    }, 170);
+    });
 }
 
 [allLinkCards, linkCards, fromMeCards, linkSearchResults].filter(Boolean).forEach(container => {
@@ -3084,6 +3088,9 @@ async function rememberOpenedSearchLink(href) {
     ];
 
     await encryptedStorage.setItem(openedLinkHistoryStorageKey, JSON.stringify(updatedHistory));
+    window.dispatchEvent(new CustomEvent('opened-link-history-updated', {
+        detail: { href }
+    }));
 }
 
 async function removeOpenedSearchLink(href) {
@@ -3108,7 +3115,9 @@ async function getOpenedLinkHistoryData() {
     const getLinksForUrls = links => savedUrls
         .map(url => links.find(link => link.url === url))
         .filter(link => link !== undefined);
+    const allLinks = [...loadedLinkData, ...loadedFromMeData];
     return {
+        all: getLinksForUrls(allLinks),
         social: getLinksForUrls(loadedLinkData),
         fromMe: getLinksForUrls(loadedFromMeData)
     };
@@ -3147,7 +3156,7 @@ async function renderLinkSearchResults(
             suggestedLinks = {
                 all: getRandomSuggestions(
                     [...loadedLinkData, ...loadedFromMeData],
-                    [],
+                    recentLinks.all,
                     4
                 ),
                 social: getRandomSuggestions(loadedLinkData, recentLinks.social),
@@ -3281,6 +3290,11 @@ linkSearchBackdrop?.addEventListener('click', event => {
 linkSearchInput?.addEventListener('input', () => {
     setLinkSearchUrl(linkSearchInput.value);
     renderLinkSearchResults();
+});
+window.addEventListener('opened-link-history-updated', () => {
+    if (linkSearchIsOpen && !linkSearchInput?.value.trim()) {
+        renderLinkSearchResults('');
+    }
 });
 document.addEventListener('keydown', event => {
     if (
@@ -3854,9 +3868,83 @@ let newYearFireworksReadyTimer = null;
 let newYearFireworksMuted = false;
 let newYearFireworksAudioContext = null;
 let newYearFireworksAudioEnabled = false;
+let newYearFireworksMidnightTimer = null;
 
 function isNewYearFireworksPeriod(date = new Date()) {
     return date.getMonth() === 0 && date.getDate() >= 1 && date.getDate() <= 3;
+}
+
+function getIslamicParts(date = new Date()) {
+    const calendars = ['islamic-umalqura', 'islamic'];
+    for (const calendar of calendars) {
+        try {
+            const parts = new Intl.DateTimeFormat('en-u-ca-' + calendar, {
+                year: 'numeric',
+                month: 'numeric',
+                day: 'numeric'
+            }).formatToParts(date);
+            const values = Object.fromEntries(parts
+                .filter(part => part.type !== 'literal')
+                .map(part => [part.type, Number(part.value)]));
+            if (values.month && values.day && values.year) {
+                return { year: values.year, month: values.month, day: values.day };
+            }
+        } catch (error) {
+            console.error('Could not read Islamic calendar.', error);
+        }
+    }
+    return null;
+}
+
+function sameLocalDate(first, second) {
+    return first.getFullYear() === second.getFullYear() &&
+        first.getMonth() === second.getMonth() &&
+        first.getDate() === second.getDate();
+}
+
+function getIdulFitriDate(date = new Date()) {
+    const startYear = date.getFullYear() - 1;
+    const endYear = date.getFullYear() + 1;
+    for (let candidateYear = startYear; candidateYear <= endYear; candidateYear += 1) {
+        const start = new Date(candidateYear, 0, 1);
+        const end = new Date(candidateYear, 11, 31);
+        for (
+            let candidate = new Date(start);
+            candidate <= end;
+            candidate.setDate(candidate.getDate() + 1)
+        ) {
+            const islamic = getIslamicParts(candidate);
+            if (islamic && islamic.month === 10 && islamic.day === 1) {
+                return new Date(candidate.getFullYear(), candidate.getMonth(), candidate.getDate());
+            }
+        }
+    }
+    return null;
+}
+
+function isIdulFitriFireworksPeriod(date = new Date()) {
+    const eidDate = getIdulFitriDate(date);
+    if (!eidDate) return false;
+    const start = new Date(eidDate);
+    const end = new Date(eidDate);
+    start.setDate(start.getDate() - 2);
+    end.setDate(end.getDate() + 3);
+    return date >= start && date <= end;
+}
+
+function getFireworksPeriod(date = new Date()) {
+    if (date.getMonth() === 0 && date.getDate() >= 1 && date.getDate() <= 3) {
+        return { kind: 'new-year', year: String(date.getFullYear()) };
+    }
+    if (isIdulFitriFireworksPeriod(date)) {
+        const eidDate = getIdulFitriDate(date);
+        const islamic = eidDate ? getIslamicParts(eidDate) : null;
+        return {
+            kind: 'idul-fitri',
+            year: islamic ? String(islamic.year) : ''
+        };
+    }
+    return null;
 }
 
 function unlockNewYearFireworksAudio() {
@@ -3943,13 +4031,14 @@ function stopNewYearFireworks() {
 async function startNewYearFireworks() {
     if (
         newYearFireworksInstance ||
-        !isNewYearFireworksPeriod() ||
+        !getFireworksPeriod() ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) return;
 
     try {
         const fireworksLibrary = await loadNewYearFireworksLibrary();
-        if (!isNewYearFireworksPeriod()) return;
+        const period = getFireworksPeriod();
+        if (!period) return;
         const Fireworks = fireworksLibrary.default || fireworksLibrary;
         newYearFireworksContainer = document.createElement('div');
         newYearFireworksContainer.className = 'new-year-fireworks';
@@ -3958,7 +4047,9 @@ async function startNewYearFireworks() {
         const yearTitle = document.createElement('div');
         yearTitle.className = 'new-year-fireworks-title';
         yearTitle.setAttribute('aria-hidden', 'true');
-        yearTitle.textContent = translate('happyNewYear').replace('{year}', String(new Date().getFullYear()));
+        yearTitle.textContent = period.kind === 'idul-fitri'
+            ? translate('happyEidAlFitr').replace('{year}', period.year)
+            : translate('happyNewYear').replace('{year}', period.year);
         newYearFireworksContainer.appendChild(yearTitle);
 
         const soundToggle = document.createElement('button');
@@ -4020,7 +4111,7 @@ async function startNewYearFireworks() {
 
 async function replayNewYearFireworks() {
     unlockNewYearFireworksAudio();
-    if (!isNewYearFireworksPeriod() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!getFireworksPeriod() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     stopNewYearFireworks();
     await startNewYearFireworks();
 }
@@ -4029,6 +4120,30 @@ window.addEventListener('page-loader-hiding', () => {
     clearTimeout(newYearFireworksReadyTimer);
     newYearFireworksReadyTimer = window.setTimeout(startNewYearFireworks, 1000);
 });
+
+function scheduleNewYearFireworksBoundary() {
+    clearTimeout(newYearFireworksMidnightTimer);
+    const now = new Date();
+    const nextMidnight = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+        0,
+        0,
+        1
+    );
+    newYearFireworksMidnightTimer = window.setTimeout(() => {
+        if (getFireworksPeriod()) startNewYearFireworks();
+        scheduleNewYearFireworksBoundary();
+    }, Math.max(1000, nextMidnight.getTime() - now.getTime()));
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (getFireworksPeriod()) startNewYearFireworks();
+});
+
+scheduleNewYearFireworksBoundary();
 
 scrollToTopButton?.addEventListener('click', () => {
     if (!newYearFireworksInstance) replayNewYearFireworks();
