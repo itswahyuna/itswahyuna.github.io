@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <script>
+        (() => {
+            document.title = 'Loading...';
+            const target = new URLSearchParams(window.location.search).get('u');
+            if (!target) return;
+
+            try {
+                const targetUrl = new URL(target, window.location.origin);
+                if (['http:', 'https:', 'mailto:'].includes(targetUrl.protocol)) {
+                    window.location.replace(targetUrl.href);
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        })();
+    </script>
+</head>
+
+<body>
+</body>
+
+</html>

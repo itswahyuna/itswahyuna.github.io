@@ -1650,15 +1650,6 @@ const desktopHistorySidebarMedia = window.matchMedia(
     '(min-width: 1050px)'
 );
 
-scrollToTopButton?.addEventListener('click', () => {
-    window.scrollTo({
-        top: 0,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            ? 'auto'
-            : 'smooth'
-    });
-});
-
 const desktopHoverTooltipQuery = window.matchMedia(
     '(min-width: 1201px) and (hover: hover) and (pointer: fine)'
 );
@@ -2193,6 +2184,16 @@ document.addEventListener('keydown', event => {
     }
 });
 
+function buildVisitUrl(href) {
+    const targetUrl = new URL(href, window.location.href);
+    if (!['http:', 'https:', 'mailto:'].includes(targetUrl.protocol)) {
+        return href;
+    }
+    const visitUrl = new URL('/visit/', window.location.origin);
+    visitUrl.searchParams.set('u', targetUrl.href);
+    return visitUrl.href;
+}
+
 function createLinkCard(link, index, categoryLabelKey) {
     const card = document.createElement('div');
     const mainLink = document.createElement('a');
@@ -2210,7 +2211,8 @@ function createLinkCard(link, index, categoryLabelKey) {
     card.className = `link-card${link.contact ? ' contact' : ''}`;
     card.style.setProperty('--link-card-index', String(index));
     mainLink.className = 'link-card-main';
-    mainLink.href = link.url;
+    mainLink.dataset.originalHref = link.url;
+    mainLink.href = buildVisitUrl(link.url);
     if (link.target === '_blank') {
         mainLink.target = '_blank';
         mainLink.rel = 'noopener noreferrer';
@@ -2912,7 +2914,8 @@ async function handleLinkCardClick(event, container) {
 
     const mainLink = card.querySelector('.link-card-main');
     const href = mainLink?.getAttribute('href');
-    if (!href || event.defaultPrevented) return;
+    const originalHref = mainLink?.dataset.originalHref || href;
+    if (!href || !originalHref || event.defaultPrevented) return;
     if (event.button !== 0 && event.button !== undefined) {
         if (!event.pointerType) return;
         if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
@@ -2920,15 +2923,15 @@ async function handleLinkCardClick(event, container) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     event.preventDefault();
-    if (card.classList.contains('contact') && href.toLowerCase().startsWith('mailto:')) {
-        openEmailContactConfirmDialog(href, mainLink);
+    if (card.classList.contains('contact') && originalHref.toLowerCase().startsWith('mailto:')) {
+        openEmailContactConfirmDialog(originalHref, mainLink);
         return;
     }
 
     const target = mainLink.getAttribute('target') || '_self';
     if (container === linkSearchResults) {
         try {
-            await rememberOpenedSearchLink(href);
+            await rememberOpenedSearchLink(originalHref);
         } catch (error) {
             console.error(error);
         }
@@ -3320,14 +3323,18 @@ linkActionBackdrop?.addEventListener('click', event => {
     if (event.target === linkActionBackdrop) closeLinkActionDialog();
 });
 linkActionCopy?.addEventListener('click', async () => {
-    const href = linkActionCard?.querySelector('.link-card-main')?.getAttribute('href');
+    const mainLink = linkActionCard?.querySelector('.link-card-main');
+    const href = mainLink?.dataset.originalHref || mainLink?.getAttribute('href');
     if (!href) return;
 
     try {
-        const copyUrl = new URL(href, window.location.href);
-        copyUrl.searchParams.set('wahyuna-feature', 'copylink');
-        const valueToCopy = copyUrl.href;
-        await navigator.clipboard.writeText(valueToCopy);
+        const targetUrl = new URL(href, window.location.href);
+        if (!['http:', 'https:', 'mailto:'].includes(targetUrl.protocol)) {
+            throw new Error('Cannot share this link');
+        }
+        const visitUrl = new URL('/visit/', window.location.origin);
+        visitUrl.searchParams.set('u', targetUrl.href);
+        await navigator.clipboard.writeText(visitUrl.href);
         closeLinkActionDialog();
         toastt('Link copied to clipboard');
     } catch (error) {
@@ -3928,7 +3935,9 @@ function isIdulFitriFireworksPeriod(date = new Date()) {
     const start = new Date(eidDate);
     const end = new Date(eidDate);
     start.setDate(start.getDate() - 2);
+    start.setHours(0, 0, 0, 0);
     end.setDate(end.getDate() + 3);
+    end.setHours(23, 59, 59, 999);
     return date >= start && date <= end;
 }
 
@@ -4045,7 +4054,9 @@ async function startNewYearFireworks() {
         newYearFireworksContainer.setAttribute('aria-hidden', 'true');
 
         const yearTitle = document.createElement('div');
-        yearTitle.className = 'new-year-fireworks-title';
+        yearTitle.className = period.kind === 'idul-fitri'
+            ? 'new-year-fireworks-title is-idul-fitri'
+            : 'new-year-fireworks-title';
         yearTitle.setAttribute('aria-hidden', 'true');
         yearTitle.textContent = period.kind === 'idul-fitri'
             ? translate('happyEidAlFitr').replace('{year}', period.year)
@@ -4146,5 +4157,14 @@ document.addEventListener('visibilitychange', () => {
 scheduleNewYearFireworksBoundary();
 
 scrollToTopButton?.addEventListener('click', () => {
-    if (!newYearFireworksInstance) replayNewYearFireworks();
+    window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'auto'
+            : 'smooth'
+    });
+
+    if (getFireworksPeriod()) {
+        replayNewYearFireworks();
+    }
 });

@@ -76,6 +76,16 @@
             newYearTitleShimmer 3.2s ease-in-out infinite alternate;
     }
 
+    .new-year-fireworks-title.is-idul-fitri {
+        background: none;
+        -webkit-text-fill-color: #22a85a;
+        color: #22a85a;
+        text-shadow:
+            0 2px 8px rgba(255, 255, 255, 0.55),
+            0 0 14px rgba(34, 168, 90, 0.75);
+        animation: newYearTitleInOut 5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     @media (min-width: 409px) {
         .new-year-fireworks-title {
             font-size: clamp(24px, 4vw, 48px);
