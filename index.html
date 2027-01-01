@@ -1131,6 +1131,11 @@
 
             if (!backdrop || !modal) return;
 
+            if (window.resetSidebarActiveItem) {
+                window.resetSidebarActiveItem();
+                window.setTimeout(window.resetSidebarActiveItem, 400);
+            }
+
             policyRequestId++;
             backdrop.classList.remove('open');
             modal.classList.remove('open');

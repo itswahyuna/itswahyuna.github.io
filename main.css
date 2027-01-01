@@ -7673,6 +7673,17 @@ body.soft-dark .link-search-results .link-card {
 }
 
 @media (min-width: 760px) {
+    html body .site-sidebar .sidebar-link-btn.sidebar-link-active {
+        background: rgba(40, 116, 208, 0.18);
+        color: #82b5f5;
+        font-weight: 700;
+    }
+
+    html body.bright .site-sidebar .sidebar-link-btn.sidebar-link-active {
+        background: #dfeaff;
+        color: #2874d0;
+    }
+
     .site-sidebar .sidebar-link-btn.sidebar-link-active {
         background: rgba(40, 116, 208, 0.18);
         color: #82b5f5;

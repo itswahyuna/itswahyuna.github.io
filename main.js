@@ -1911,6 +1911,8 @@ window.addEventListener('resize', syncDesktopNavigation);
 function openSiteSidebar() {
     if (!siteSidebar || !sidebarBackdrop || siteSidebar.classList.contains('open')) return;
 
+    setSidebarActiveItem(document.getElementById('sidebarHomeButton'));
+    window.setTimeout(() => setSidebarActiveItem(document.getElementById('sidebarHomeButton')), 0);
     sidebarPreviousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     siteSidebar.classList.add('open');
@@ -1923,7 +1925,9 @@ function openSiteSidebar() {
 }
 
 function closeSiteSidebar(restoreFocus = true) {
-    if (!siteSidebar || !sidebarBackdrop || !siteSidebar.classList.contains('open')) return;
+    setSidebarActiveItem(document.getElementById('sidebarHomeButton'));
+    if (!siteSidebar || !sidebarBackdrop) return;
+    if (!siteSidebar.classList.contains('open')) return;
 
     siteSidebar.classList.remove('open');
     siteSidebar.setAttribute('aria-hidden', 'true');
@@ -1963,6 +1967,13 @@ function closeLanguageDialog(restoreFocus = true) {
     document.body.style.overflow = languagePreviousOverflow;
     if (restoreFocus) languageDialogTrigger?.focus({ preventScroll: true });
     languageDialogTrigger = null;
+    window.resetSidebarActiveItem?.();
+    setSidebarActiveItem(document.getElementById('sidebarHomeButton'));
+    try {
+        localStorage.setItem('wahyuna-sidebar-active', 'sidebarHomeButton');
+    } catch (error) {
+        console.error('Could not reset active sidebar item.', error);
+    }
 }
 
 const modeBackdrop = document.getElementById('modeBackdrop');
@@ -2018,6 +2029,13 @@ function closeModeDialog(restoreFocus = true) {
     document.body.style.overflow = modePreviousOverflow;
     if (restoreFocus) modeDialogTrigger?.focus({ preventScroll: true });
     modeDialogTrigger = null;
+    window.resetSidebarActiveItem?.();
+    setSidebarActiveItem(document.getElementById('sidebarHomeButton'));
+    try {
+        localStorage.setItem('wahyuna-sidebar-active', 'sidebarHomeButton');
+    } catch (error) {
+        console.error('Could not reset active sidebar item.', error);
+    }
 }
 
 async function selectMode(mode) {
@@ -2123,12 +2141,15 @@ document.querySelector('.sidebar-links')?.addEventListener('click', event => {
         ? event.target.closest('.sidebar-link-btn')
         : null;
     if (!button) return;
-    setSidebarActiveItem(button);
-    try {
-        localStorage.setItem('wahyuna-sidebar-active', button.id || button.dataset.policyType || '');
-    } catch (error) {
-        console.error('Could not save active sidebar item.', error);
+    if (
+        button.id === 'copyProfileLinkSidebarButton' ||
+        button.id === 'languageSettingsButton' ||
+        button.classList.contains('sidebar-mode-toggle')
+    ) {
+        setSidebarActiveItem(document.getElementById('sidebarHomeButton'));
+        return;
     }
+    setSidebarActiveItem(button);
 });
 
 function setSidebarActiveItem(activeButton) {
@@ -2142,23 +2163,12 @@ function setSidebarActiveItem(activeButton) {
 }
 
 function restoreSidebarActiveItem() {
-    let savedId = '';
-    try {
-        savedId = localStorage.getItem('wahyuna-sidebar-active') || '';
-    } catch (error) {
-        console.error('Could not restore active sidebar item.', error);
-    }
-
-    const buttons = Array.from(document.querySelectorAll('.sidebar-link-btn'));
-    const target = savedId
-        ? buttons.find(button =>
-            button.id === savedId || button.dataset.policyType === savedId
-        )
-        : document.getElementById('sidebarHomeButton');
-    const activeButton = target || document.getElementById('sidebarHomeButton');
-
-    setSidebarActiveItem(activeButton);
+    setSidebarActiveItem(document.getElementById('sidebarHomeButton'));
 }
+
+window.resetSidebarActiveItem = () => {
+    setSidebarActiveItem(document.getElementById('sidebarHomeButton'));
+};
 
 restoreSidebarActiveItem();
 siteSidebar?.addEventListener('click', event => {
