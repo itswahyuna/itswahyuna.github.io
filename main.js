@@ -2185,20 +2185,14 @@ document.addEventListener('keydown', event => {
 });
 
 function buildVisitUrl(href) {
-    try {
-        const targetUrl = new URL(href, window.location.href);
-        if (!['http:', 'https:', 'mailto:'].includes(targetUrl.protocol)) {
-            return href;
-        }
-        const visitUrl = new URL('/visit/', window.location.origin);
-        const encodedUrl = btoa(encodeURIComponent(targetUrl.href));
-        visitUrl.searchParams.set('u', encodedUrl);
-        return visitUrl.href;
-    } catch (e) {
+    const targetUrl = new URL(href, window.location.href);
+    if (!['http:', 'https:', 'mailto:'].includes(targetUrl.protocol)) {
         return href;
     }
+    const visitUrl = new URL('/visit/', window.location.origin);
+    visitUrl.searchParams.set('u', targetUrl.href);
+    return visitUrl.href;
 }
-
 
 function createLinkCard(link, index, categoryLabelKey) {
     const card = document.createElement('div');
