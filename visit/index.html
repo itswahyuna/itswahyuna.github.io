@@ -13,7 +13,7 @@
             if (!target) {
                 document.title = 'not found';
                 document.addEventListener("DOMContentLoaded", function () {
-                    document.body.innerHTML = '<p style="font-family: Arial, sans-serif;">not found</p>';
+                    document.body.innerHTML = '<p style="font-family: Arial, sans-serif;">not found</p>back to <a href="../">home</a>';
                 });
 
                 return;
@@ -29,7 +29,7 @@
             } catch (error) {
                 document.title = 'Error';
                 document.addEventListener("DOMContentLoaded", function () {
-                    document.body.innerHTML = '<p style="font-family: Arial, sans-serif;">error</p>';
+                    document.body.innerHTML = '<p style="font-family: Arial, sans-serif;">error</p>back to <a href="../">home</a>';
                 });
                 console.error(error);
             }
